@@ -1,0 +1,58 @@
+import { Box, CircularProgress, Link, Step, StepContent, StepLabel, Stepper, Typography } from '@mui/material';
+import { IconCircleCheck, IconCircleX } from '@tabler/icons-react';
+import { explorerTxUrl } from 'config/chains';
+import type { RunnerState } from './useTxRunner';
+
+const STATUS_TEXT: Record<string, string> = {
+  pending: 'Waiting',
+  simulating: 'Checking…',
+  signing: 'Confirm in your wallet',
+  mining: 'Waiting for confirmation…',
+  done: 'Confirmed',
+  failed: 'Failed'
+};
+
+/** Vertical list of a transaction plan's steps with live status. */
+export default function TxStepper({ state, chainId }: { state: RunnerState; chainId: number }) {
+  if (state.steps.length === 0) return null;
+  const active = state.steps.findIndex((s) => s.status !== 'done');
+  return (
+    <Stepper orientation="vertical" activeStep={active === -1 ? state.steps.length : active} sx={{ mt: 1 }}>
+      {state.steps.map((s, i) => (
+        <Step key={i} expanded>
+          <StepLabel
+            error={s.status === 'failed'}
+            icon={
+              s.status === 'done' ? (
+                <IconCircleCheck size={22} color="var(--mui-palette-success-main, #23d92b)" />
+              ) : s.status === 'failed' ? (
+                <IconCircleX size={22} color="var(--mui-palette-error-main, #f44336)" />
+              ) : s.status === 'pending' ? undefined : (
+                <CircularProgress size={18} />
+              )
+            }
+          >
+            {s.step.label}
+          </StepLabel>
+          <StepContent>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Typography variant="caption" color={s.status === 'failed' ? 'error' : 'text.secondary'}>
+                {s.error ?? STATUS_TEXT[s.status]}
+              </Typography>
+              {s.hash && (
+                <Link variant="caption" href={explorerTxUrl(chainId, s.hash)} target="_blank" rel="noopener noreferrer">
+                  View transaction
+                </Link>
+              )}
+            </Box>
+            {s.step.description && s.status === 'pending' && (
+              <Typography variant="caption" color="text.secondary" display="block">
+                {s.step.description}
+              </Typography>
+            )}
+          </StepContent>
+        </Step>
+      ))}
+    </Stepper>
+  );
+}

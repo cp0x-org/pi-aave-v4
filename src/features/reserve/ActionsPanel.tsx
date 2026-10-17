@@ -1,0 +1,84 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Box, Paper, Tab, Tabs, Typography, useTheme } from '@mui/material';
+import ActionForm from 'features/actions/ActionForm';
+import CollateralSwitch from 'features/actions/CollateralSwitch';
+import type { SpokeConfig } from 'config/deployments';
+import type { SupportedChainId } from 'config/chains';
+import { useSpokeUser } from 'hooks/useUserPositions';
+import { useViewAddress } from 'hooks/useWatchAddress';
+import type { SpokeMarket } from 'protocol/types';
+import type { SimAction } from 'protocol/math/simulate';
+
+type Kind = 'supply' | 'withdraw' | 'borrow' | 'repay';
+const LABELS: Record<Kind, string> = { supply: 'Deposit', withdraw: 'Withdraw', borrow: 'Borrow', repay: 'Repay' };
+
+interface Props {
+  chainId: SupportedChainId;
+  spoke: SpokeConfig;
+  market: SpokeMarket;
+  initialAction: string | null;
+  onPendingChange: (a: SimAction | undefined) => void;
+}
+
+/** Action tabs, limited to what the reserve allows: deposit/withdraw when suppliable, borrow/repay when borrowable. */
+export default function ActionsPanel({ chainId, spoke, market, initialAction, onPendingChange }: Props) {
+  const theme = useTheme();
+  const { address } = useViewAddress();
+  const { entry } = useSpokeUser(chainId, spoke, address);
+  const kinds = useMemo<Kind[]>(() => {
+    const k: Kind[] = [];
+    if (market.canSupply) k.push('supply', 'withdraw');
+    if (market.config.borrowable) k.push('borrow', 'repay');
+    return k;
+  }, [market.canSupply, market.config.borrowable]);
+  const pick = (a: string | null): Kind => (kinds.includes(a as Kind) ? (a as Kind) : kinds[0]);
+  const [kind, setKind] = useState<Kind>(pick(initialAction));
+  useEffect(() => {
+    setKind(pick(initialAction));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialAction, kinds]);
+  const userReserve = entry?.positions.reserves.find((r) => r.reserveId === market.reserve.reserveId);
+
+  if (kinds.length === 0) {
+    return (
+      <Paper sx={{ mb: 3, p: 3 }}>
+        <Typography variant="body2" color="text.secondary">
+          This reserve is currently not open for deposits or borrows.
+        </Typography>
+      </Paper>
+    );
+  }
+
+  return (
+    <Paper sx={{ mb: 3, backgroundColor: 'background.default' }}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={kinds.indexOf(kind)}
+          onChange={(_, i) => setKind(kinds[i])}
+          variant="fullWidth"
+          sx={{ '& .MuiTab-root': { minWidth: 0, px: 1.5, fontSize: 14 } }}
+        >
+          {kinds.map((k) => (
+            <Tab key={k} label={LABELS[k]} />
+          ))}
+        </Tabs>
+      </Box>
+      <Box sx={{ p: 3, bgcolor: theme.palette.background.paper }}>
+        <ActionForm chainId={chainId} spoke={spoke} market={market} kind={kind} entry={entry} onPendingChange={onPendingChange} />
+        {market.canSupply && market.dynamic.collateralFactor > 0n && entry && userReserve && address && userReserve.supplied > 0n && (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2, px: 0.5 }}>
+            <Box>
+              <Typography variant="body2" fontWeight={600}>
+                Use as collateral
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Applies to your deposited balance on this market
+              </Typography>
+            </Box>
+            <CollateralSwitch chainId={chainId} entry={entry} market={market} userReserve={userReserve} user={address} size="medium" />
+          </Box>
+        )}
+      </Box>
+    </Paper>
+  );
+}

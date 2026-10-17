@@ -1,0 +1,4292 @@
+{
+  "chainId": 1,
+  "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+  "spokeKey": "MAIN_SPOKE",
+  "blockNumber": "26141819",
+  "timestamp": "1791391883",
+  "raw": {
+    "stage1": [
+      {
+        "result": "14",
+        "status": "success"
+      },
+      {
+        "result": {
+          "targetHealthFactor": "1240000000000000000",
+          "healthFactorForMaxBonus": "900000000000000000",
+          "liquidationBonusFactor": 9000
+        },
+        "status": "success"
+      }
+    ],
+    "stage2": [
+      {
+        "result": {
+          "underlying": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 0,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "43298083471328918682792",
+        "status": "success"
+      },
+      {
+        "result": [
+          "163363514142346321734",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 1,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 8,
+          "dynamicConfigKey": 2
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": false,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "13776035135368314203687",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 2,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 8,
+          "dynamicConfigKey": 2
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": false,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "12970458966593537069827",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 11,
+          "decimals": 8,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "48350110778",
+        "status": "success"
+      },
+      {
+        "result": [
+          "399148993",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 12,
+          "decimals": 8,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "14838486534",
+        "status": "success"
+      },
+      {
+        "result": [
+          "63905002",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 15,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 8,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": false,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "18990149122028843201712",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 16,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 8,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": false,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "644693348757321511417232",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 5,
+          "decimals": 6,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "22117161117095",
+        "status": "success"
+      },
+      {
+        "result": [
+          "20341917519561",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 4,
+          "decimals": 6,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "20362659780602",
+        "status": "success"
+      },
+      {
+        "result": [
+          "12958060509345",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 10,
+          "decimals": 6,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "151753194939",
+        "status": "success"
+      },
+      {
+        "result": [
+          "548241939881",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0x8292Bb45bf1Ee4d140127049757C2E0fF06317eD",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 7,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "70572397151268208534",
+        "status": "success"
+      },
+      {
+        "result": [
+          "54046074882983247050",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 8,
+          "decimals": 6,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "77344357029968",
+        "status": "success"
+      },
+      {
+        "result": [
+          "52461606929968",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0xCAcd6fd266aF91b8AeD52aCCc382b4e165586E29",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 9,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "28118892569715760925192328",
+        "status": "success"
+      },
+      {
+        "result": [
+          "3845625923021963202007310",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "underlying": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f",
+          "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+          "assetId": 6,
+          "decimals": 18,
+          "collateralRisk": 0,
+          "flags": 12,
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralRisk": 0,
+          "paused": false,
+          "frozen": false,
+          "borrowable": true,
+          "receiveSharesEnabled": true
+        },
+        "status": "success"
+      },
+      {
+        "result": "697345531540167967208260",
+        "status": "success"
+      },
+      {
+        "result": [
+          "597692944258979455001859",
+          "0"
+        ],
+        "status": "success"
+      }
+    ],
+    "stage3": [
+      {
+        "result": [
+          "257104289425",
+          "320296740929",
+          "284167627187",
+          "8338880090944",
+          "8341378000000",
+          "17196770000",
+          "1351038700",
+          "99984216",
+          "99961000",
+          "111716770",
+          "99995244",
+          "99998873",
+          "99976031",
+          "100000000"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 8300,
+          "maxLiquidationBonus": 10555,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "21967509380737202730287595",
+        "status": "success"
+      },
+      {
+        "result": "1012716426690195647095212745",
+        "status": "success"
+      },
+      {
+        "result": "3525135644157793547189",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 1500,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "43300052889072247206529",
+        "status": "success"
+      },
+      {
+        "result": "39303384705786468574472",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "39803183316074159013943",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 60000,
+          "drawCap": 3300,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "43298083471328918682792",
+        "status": "success"
+      },
+      {
+        "result": [
+          "163363514142346321734",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 8000,
+          "maxLiquidationBonus": 10666,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "1000000000000000000000000000",
+        "status": "success"
+      },
+      {
+        "result": "13805378902394011711875",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 0,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "13805378902394011711875",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 30000,
+          "drawCap": 0,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "13776035135368314203687",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 8000,
+          "maxLiquidationBonus": 10777,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "1000000000000000000000000000",
+        "status": "success"
+      },
+      {
+        "result": "50335499780353831373011",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 0,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "50335499780353831373011",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 20000,
+          "drawCap": 0,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "12970458966593537069827",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10555,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "3300597487131974892717072",
+        "status": "success"
+      },
+      {
+        "result": "1001653554104576017271561343",
+        "status": "success"
+      },
+      {
+        "result": "47577086322",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 2000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "48351197997",
+        "status": "success"
+      },
+      {
+        "result": "772920274",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "774198340",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 1350,
+          "drawCap": 120,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "48350110778",
+        "status": "success"
+      },
+      {
+        "result": [
+          "399148993",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10555,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "3324922765099779039185290",
+        "status": "success"
+      },
+      {
+        "result": "1001461083804918582455761291",
+        "status": "success"
+      },
+      {
+        "result": "14593685227",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 2000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "14838486555",
+        "status": "success"
+      },
+      {
+        "result": "244455118",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "244812288",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 500,
+          "drawCap": 26,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "14838486534",
+        "status": "success"
+      },
+      {
+        "result": [
+          "63905002",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7600,
+          "maxLiquidationBonus": 10833,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "1000000000000000000000000000",
+        "status": "success"
+      },
+      {
+        "result": "18990764969280875905997",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 0,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "18990764969280875905997",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 100000,
+          "drawCap": 0,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "18990149122028843201712",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7100,
+          "maxLiquidationBonus": 10777,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "1000000000000000000000000000",
+        "status": "success"
+      },
+      {
+        "result": "644737569182812637808672",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 0,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "644737569182812637808672",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 900000,
+          "drawCap": 0,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "644693348757321511417232",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10500,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "71023075851169424208637200",
+        "status": "success"
+      },
+      {
+        "result": "1025269430473247701839596100",
+        "status": "success"
+      },
+      {
+        "result": "2227455757142",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 1000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "31091101347318",
+        "status": "success"
+      },
+      {
+        "result": "28174323451574",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "28886272559165",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 40000000,
+          "drawCap": 36000000,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "22117161117095",
+        "status": "success"
+      },
+      {
+        "result": [
+          "20341917519561",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10500,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "80771288945920996265537000",
+        "status": "success"
+      },
+      {
+        "result": "1020690510298910584532210507",
+        "status": "success"
+      },
+      {
+        "result": "1534763552333",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 1000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "23344095019285",
+        "status": "success"
+      },
+      {
+        "result": "21385954154066",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "21828440458743",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 40000000,
+          "drawCap": 30000000,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "20362659780602",
+        "status": "success"
+      },
+      {
+        "result": [
+          "12958060509345",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "48201567272885803301055142",
+        "status": "success"
+      },
+      {
+        "result": "1018356977688643025574572015",
+        "status": "success"
+      },
+      {
+        "result": "196406719205",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 1000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "929470799844",
+        "status": "success"
+      },
+      {
+        "result": "720122798632",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "733342076780",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 4300000,
+          "drawCap": 2900000,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "151753194939",
+        "status": "success"
+      },
+      {
+        "result": [
+          "548241939881",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "38310399807811061912243894",
+        "status": "success"
+      },
+      {
+        "result": "1017749834188402924229349466",
+        "status": "success"
+      },
+      {
+        "result": "16521591760078085082",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 2000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "70572397151268221296",
+        "status": "success"
+      },
+      {
+        "result": "53201989496826194703",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "54146315988888013582",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 5000000,
+          "drawCap": 3400000,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "70572397151268208534",
+        "status": "success"
+      },
+      {
+        "result": [
+          "54046074882983247050",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "39478352889868734725164164",
+        "status": "success"
+      },
+      {
+        "result": "1011986634994531339170114251",
+        "status": "success"
+      },
+      {
+        "result": "8669074514969",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 2000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "77511647949644",
+        "status": "success"
+      },
+      {
+        "result": "68099239490164",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "68915520217338",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 90000000,
+          "drawCap": 60000000,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "77344357029968",
+        "status": "success"
+      },
+      {
+        "result": [
+          "52461606929968",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "37748449910077562147596016",
+        "status": "success"
+      },
+      {
+        "result": "1011990690182837796943401069",
+        "status": "success"
+      },
+      {
+        "result": "4244729974687930317251861",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 2000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "28138917553250515795147748",
+        "status": "success"
+      },
+      {
+        "result": "23645994434467368391993432",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "23929526227796173450431561",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 50000000,
+          "drawCap": 20000000,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "28118892569715760925192328",
+        "status": "success"
+      },
+      {
+        "result": [
+          "3845625923021963202007310",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "39915871137397626220676738",
+        "status": "success"
+      },
+      {
+        "result": "1021679358042915083861345138",
+        "status": "success"
+      },
+      {
+        "result": "71194548570248378838092",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "feeReceiver": "0xB9B0b8616f6Bf6841972a52058132BE08d723155",
+          "liquidityFee": 1000,
+          "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+          "reinvestmentController": "0x0000000000000000000000000000000000000000"
+        },
+        "status": "success"
+      },
+      {
+        "result": "697558203988893509264158",
+        "status": "success"
+      },
+      {
+        "result": "614209219594220377864777",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": [
+          "627524881179062936334701",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "addCap": 12000000,
+          "drawCap": 10000000,
+          "riskPremiumThreshold": 0,
+          "active": true,
+          "halted": false
+        },
+        "status": "success"
+      },
+      {
+        "result": "697345531540167967208260",
+        "status": "success"
+      },
+      {
+        "result": [
+          "597692944258979455001859",
+          "0"
+        ],
+        "status": "success"
+      }
+    ],
+    "stage4": [
+      {
+        "result": {
+          "optimalUsageRatio": 9200,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 220,
+          "rateGrowthAfterOptimal": 800
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9900,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 0,
+          "rateGrowthAfterOptimal": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9900,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 0,
+          "rateGrowthAfterOptimal": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 8000,
+          "baseDrawnRate": 25,
+          "rateGrowthBeforeOptimal": 400,
+          "rateGrowthAfterOptimal": 6000
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 8000,
+          "baseDrawnRate": 25,
+          "rateGrowthBeforeOptimal": 400,
+          "rateGrowthAfterOptimal": 6000
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9900,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 0,
+          "rateGrowthAfterOptimal": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9900,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 0,
+          "rateGrowthAfterOptimal": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9200,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 500,
+          "rateGrowthAfterOptimal": 2000
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9200,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 450,
+          "rateGrowthAfterOptimal": 2000
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9000,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 550,
+          "rateGrowthAfterOptimal": 3500
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 8000,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 400,
+          "rateGrowthAfterOptimal": 3500
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9000,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 400,
+          "rateGrowthAfterOptimal": 2000
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9000,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 400,
+          "rateGrowthAfterOptimal": 3500
+        },
+        "status": "success"
+      },
+      {
+        "result": {
+          "optimalUsageRatio": 9000,
+          "baseDrawnRate": 0,
+          "rateGrowthBeforeOptimal": 400,
+          "rateGrowthAfterOptimal": 3000
+        },
+        "status": "success"
+      }
+    ]
+  },
+  "markets": [
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "0",
+        "underlying": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "0",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "8300",
+        "maxLiquidationBonus": "10555",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "21967509380737202730287595",
+        "drawnIndex": "1012716426690195647095212745",
+        "liquidity": "3525135644157793547189",
+        "swept": "0",
+        "totalAdded": "43300052889072247206529",
+        "drawnShares": "39303384705786468574472",
+        "premiumShares": "0",
+        "totalDrawn": "39803183316074159013943",
+        "totalPremium": "0",
+        "liquidityFee": "1500",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9200",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "220",
+          "rateGrowthAfterOptimal": "800"
+        }
+      },
+      "line": {
+        "addCap": "60000000000000000000000",
+        "drawCap": "3300000000000000000000",
+        "addedAssets": "43298083471328918682792",
+        "drawn": "163363514142346321734",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "257104289425",
+      "symbol": "WETH",
+      "canSupply": true,
+      "totalSupplied": "43298083471328918682792",
+      "totalDrawn": "163363514142346321734",
+      "totalPremium": "0",
+      "utilizationRay": "918641301376283023266572114",
+      "borrowAprRay": "21967509380737202730287595",
+      "supplyAprRay": "17164419737574290649760065",
+      "availableLiquidity": "3136636485857653678266",
+      "supplyCapRemaining": "16701916528671081317208",
+      "borrowCapRemaining": "3136636485857653678266"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "1",
+        "underlying": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "1",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 2
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": false,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "8000",
+        "maxLiquidationBonus": "10666",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "0",
+        "drawnIndex": "1000000000000000000000000000",
+        "liquidity": "13805378902394011711875",
+        "swept": "0",
+        "totalAdded": "13805378902394011711875",
+        "drawnShares": "0",
+        "premiumShares": "0",
+        "totalDrawn": "0",
+        "totalPremium": "0",
+        "liquidityFee": "0",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9900",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "0",
+          "rateGrowthAfterOptimal": "0"
+        }
+      },
+      "line": {
+        "addCap": "30000000000000000000000",
+        "drawCap": "0",
+        "addedAssets": "13776035135368314203687",
+        "drawn": "0",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "320296740929",
+      "symbol": "wstETH",
+      "canSupply": true,
+      "totalSupplied": "13776035135368314203687",
+      "totalDrawn": "0",
+      "totalPremium": "0",
+      "utilizationRay": "0",
+      "borrowAprRay": "0",
+      "supplyAprRay": "0",
+      "availableLiquidity": "0",
+      "supplyCapRemaining": "16223964864631685796313",
+      "borrowCapRemaining": "0"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "2",
+        "underlying": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "2",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 2
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": false,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "8000",
+        "maxLiquidationBonus": "10777",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "0",
+        "drawnIndex": "1000000000000000000000000000",
+        "liquidity": "50335499780353831373011",
+        "swept": "0",
+        "totalAdded": "50335499780353831373011",
+        "drawnShares": "0",
+        "premiumShares": "0",
+        "totalDrawn": "0",
+        "totalPremium": "0",
+        "liquidityFee": "0",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9900",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "0",
+          "rateGrowthAfterOptimal": "0"
+        }
+      },
+      "line": {
+        "addCap": "20000000000000000000000",
+        "drawCap": "0",
+        "addedAssets": "12970458966593537069827",
+        "drawn": "0",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "284167627187",
+      "symbol": "weETH",
+      "canSupply": true,
+      "totalSupplied": "12970458966593537069827",
+      "totalDrawn": "0",
+      "totalPremium": "0",
+      "utilizationRay": "0",
+      "borrowAprRay": "0",
+      "supplyAprRay": "0",
+      "availableLiquidity": "0",
+      "supplyCapRemaining": "7029541033406462930173",
+      "borrowCapRemaining": "0"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "3",
+        "underlying": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "11",
+        "decimals": 8,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "7800",
+        "maxLiquidationBonus": "10555",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "3300597487131974892717072",
+        "drawnIndex": "1001653554104576017271561343",
+        "liquidity": "47577086322",
+        "swept": "0",
+        "totalAdded": "48351197997",
+        "drawnShares": "772920274",
+        "premiumShares": "0",
+        "totalDrawn": "774198340",
+        "totalPremium": "0",
+        "liquidityFee": "2000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "8000",
+          "baseDrawnRate": "25",
+          "rateGrowthBeforeOptimal": "400",
+          "rateGrowthAfterOptimal": "6000"
+        }
+      },
+      "line": {
+        "addCap": "135000000000",
+        "drawCap": "12000000000",
+        "addedAssets": "48350110778",
+        "drawn": "399148993",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "8338880090944",
+      "symbol": "WBTC",
+      "canSupply": true,
+      "totalSupplied": "48350110778",
+      "totalDrawn": "399148993",
+      "totalPremium": "0",
+      "utilizationRay": "16011949742639497854341415",
+      "borrowAprRay": "3300597487131974892717072",
+      "supplyAprRay": "42279262659155576413586",
+      "availableLiquidity": "11600851007",
+      "supplyCapRemaining": "86649889222",
+      "borrowCapRemaining": "11600851007"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "4",
+        "underlying": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "12",
+        "decimals": 8,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "7800",
+        "maxLiquidationBonus": "10555",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "3324922765099779039185290",
+        "drawnIndex": "1001461083804918582455761291",
+        "liquidity": "14593685227",
+        "swept": "0",
+        "totalAdded": "14838486555",
+        "drawnShares": "244455118",
+        "premiumShares": "0",
+        "totalDrawn": "244812288",
+        "totalPremium": "0",
+        "liquidityFee": "2000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "8000",
+          "baseDrawnRate": "25",
+          "rateGrowthBeforeOptimal": "400",
+          "rateGrowthAfterOptimal": "6000"
+        }
+      },
+      "line": {
+        "addCap": "50000000000",
+        "drawCap": "2600000000",
+        "addedAssets": "14838486534",
+        "drawn": "63905002",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "8341378000000",
+      "symbol": "cbBTC",
+      "canSupply": true,
+      "totalSupplied": "14838486534",
+      "totalDrawn": "63905002",
+      "totalPremium": "0",
+      "utilizationRay": "16498455301995580783705782",
+      "borrowAprRay": "3324922765099779039185290",
+      "supplyAprRay": "43884799004692025345168",
+      "availableLiquidity": "2536094998",
+      "supplyCapRemaining": "35161513466",
+      "borrowCapRemaining": "2536094998"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "5",
+        "underlying": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "15",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": false,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "7600",
+        "maxLiquidationBonus": "10833",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "0",
+        "drawnIndex": "1000000000000000000000000000",
+        "liquidity": "18990764969280875905997",
+        "swept": "0",
+        "totalAdded": "18990764969280875905997",
+        "drawnShares": "0",
+        "premiumShares": "0",
+        "totalDrawn": "0",
+        "totalPremium": "0",
+        "liquidityFee": "0",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9900",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "0",
+          "rateGrowthAfterOptimal": "0"
+        }
+      },
+      "line": {
+        "addCap": "100000000000000000000000",
+        "drawCap": "0",
+        "addedAssets": "18990149122028843201712",
+        "drawn": "0",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "17196770000",
+      "symbol": "AAVE",
+      "canSupply": true,
+      "totalSupplied": "18990149122028843201712",
+      "totalDrawn": "0",
+      "totalPremium": "0",
+      "utilizationRay": "0",
+      "borrowAprRay": "0",
+      "supplyAprRay": "0",
+      "availableLiquidity": "0",
+      "supplyCapRemaining": "81009850877971156798288",
+      "borrowCapRemaining": "0"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "6",
+        "underlying": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "16",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": false,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "7100",
+        "maxLiquidationBonus": "10777",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "0",
+        "drawnIndex": "1000000000000000000000000000",
+        "liquidity": "644737569182812637808672",
+        "swept": "0",
+        "totalAdded": "644737569182812637808672",
+        "drawnShares": "0",
+        "premiumShares": "0",
+        "totalDrawn": "0",
+        "totalPremium": "0",
+        "liquidityFee": "0",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9900",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "0",
+          "rateGrowthAfterOptimal": "0"
+        }
+      },
+      "line": {
+        "addCap": "900000000000000000000000",
+        "drawCap": "0",
+        "addedAssets": "644693348757321511417232",
+        "drawn": "0",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "1351038700",
+      "symbol": "LINK",
+      "canSupply": true,
+      "totalSupplied": "644693348757321511417232",
+      "totalDrawn": "0",
+      "totalPremium": "0",
+      "utilizationRay": "0",
+      "borrowAprRay": "0",
+      "supplyAprRay": "0",
+      "availableLiquidity": "0",
+      "supplyCapRemaining": "255306651242678488582768",
+      "borrowCapRemaining": "0"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "7",
+        "underlying": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "5",
+        "decimals": 6,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "7800",
+        "maxLiquidationBonus": "10500",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "71023075851169424208637200",
+        "drawnIndex": "1025269430473247701839596100",
+        "liquidity": "2227455757142",
+        "swept": "0",
+        "totalAdded": "31091101347318",
+        "drawnShares": "28174323451574",
+        "premiumShares": "0",
+        "totalDrawn": "28886272559165",
+        "totalPremium": "0",
+        "liquidityFee": "1000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9200",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "500",
+          "rateGrowthAfterOptimal": "2000"
+        }
+      },
+      "line": {
+        "addCap": "40000000000000",
+        "drawCap": "36000000000000",
+        "addedAssets": "22117161117095",
+        "drawn": "20341917519561",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "99984216",
+      "symbol": "USDC",
+      "canSupply": true,
+      "totalSupplied": "22117161117095",
+      "totalDrawn": "20341917519561",
+      "totalPremium": "0",
+      "utilizationRay": "928409230340467769683454878",
+      "borrowAprRay": "71023075851169424208637200",
+      "supplyAprRay": "59387820125686159830330046",
+      "availableLiquidity": "2227455757142",
+      "supplyCapRemaining": "17882838882905",
+      "borrowCapRemaining": "15658082480439"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "8",
+        "underlying": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "4",
+        "decimals": 6,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "7800",
+        "maxLiquidationBonus": "10500",
+        "liquidationFee": "1000"
+      },
+      "hub": {
+        "drawnRate": "80771288945920996265537000",
+        "drawnIndex": "1020690510298910584532210507",
+        "liquidity": "1534763552333",
+        "swept": "0",
+        "totalAdded": "23344095019285",
+        "drawnShares": "21385954154066",
+        "premiumShares": "0",
+        "totalDrawn": "21828440458743",
+        "totalPremium": "0",
+        "liquidityFee": "1000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9200",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "450",
+          "rateGrowthAfterOptimal": "2000"
+        }
+      },
+      "line": {
+        "addCap": "40000000000000",
+        "drawCap": "30000000000000",
+        "addedAssets": "20362659780602",
+        "drawn": "12958060509345",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "99961000",
+      "symbol": "USDT",
+      "canSupply": true,
+      "totalSupplied": "20362659780602",
+      "totalDrawn": "12958060509345",
+      "totalPremium": "0",
+      "utilizationRay": "934308515578368398506214799",
+      "borrowAprRay": "80771288945920996265537000",
+      "supplyAprRay": "67974369666766446974123823",
+      "availableLiquidity": "1534763552333",
+      "supplyCapRemaining": "19637340219398",
+      "borrowCapRemaining": "17041939490655"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "9",
+        "underlying": "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "10",
+        "decimals": 6,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "0",
+        "maxLiquidationBonus": "10000",
+        "liquidationFee": "0"
+      },
+      "hub": {
+        "drawnRate": "48201567272885803301055142",
+        "drawnIndex": "1018356977688643025574572015",
+        "liquidity": "196406719205",
+        "swept": "0",
+        "totalAdded": "929470799844",
+        "drawnShares": "720122798632",
+        "premiumShares": "0",
+        "totalDrawn": "733342076780",
+        "totalPremium": "0",
+        "liquidityFee": "1000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9000",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "550",
+          "rateGrowthAfterOptimal": "3500"
+        }
+      },
+      "line": {
+        "addCap": "4300000000000",
+        "drawCap": "2900000000000",
+        "addedAssets": "151753194939",
+        "drawn": "548241939881",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "111716770",
+      "symbol": "EURC",
+      "canSupply": true,
+      "totalSupplied": "151753194939",
+      "totalDrawn": "548241939881",
+      "totalPremium": "0",
+      "utilizationRay": "788752919010858599471811393",
+      "borrowAprRay": "48201567272885803301055142",
+      "supplyAprRay": "34227448250487785013876815",
+      "availableLiquidity": "196406719205",
+      "supplyCapRemaining": "4148246805061",
+      "borrowCapRemaining": "2351758060119"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "10",
+        "underlying": "0x8292Bb45bf1Ee4d140127049757C2E0fF06317eD",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "7",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "0",
+        "maxLiquidationBonus": "10000",
+        "liquidationFee": "0"
+      },
+      "hub": {
+        "drawnRate": "38310399807811061912243894",
+        "drawnIndex": "1017749834188402924229349466",
+        "liquidity": "16521591760078085082",
+        "swept": "0",
+        "totalAdded": "70572397151268221296",
+        "drawnShares": "53201989496826194703",
+        "premiumShares": "0",
+        "totalDrawn": "54146315988888013582",
+        "totalPremium": "0",
+        "liquidityFee": "2000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "8000",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "400",
+          "rateGrowthAfterOptimal": "3500"
+        }
+      },
+      "line": {
+        "addCap": "5000000000000000000000000",
+        "drawCap": "3400000000000000000000000",
+        "addedAssets": "70572397151268208534",
+        "drawn": "54046074882983247050",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "99995244",
+      "symbol": "RLUSD",
+      "canSupply": true,
+      "totalSupplied": "70572397151268208534",
+      "totalDrawn": "54046074882983247050",
+      "totalPremium": "0",
+      "utilizationRay": "766207996156221238244877852",
+      "borrowAprRay": "38310399807811061912243894",
+      "supplyAprRay": "23514768916896228404352470",
+      "availableLiquidity": "16521591760078085082",
+      "supplyCapRemaining": "4999929427602848731791466",
+      "borrowCapRemaining": "3399945953925117016752950"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "11",
+        "underlying": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "8",
+        "decimals": 6,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "0",
+        "maxLiquidationBonus": "10000",
+        "liquidationFee": "0"
+      },
+      "hub": {
+        "drawnRate": "39478352889868734725164164",
+        "drawnIndex": "1011986634994531339170114251",
+        "liquidity": "8669074514969",
+        "swept": "0",
+        "totalAdded": "77511647949644",
+        "drawnShares": "68099239490164",
+        "premiumShares": "0",
+        "totalDrawn": "68915520217338",
+        "totalPremium": "0",
+        "liquidityFee": "2000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9000",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "400",
+          "rateGrowthAfterOptimal": "2000"
+        }
+      },
+      "line": {
+        "addCap": "90000000000000",
+        "drawCap": "60000000000000",
+        "addedAssets": "77344357029968",
+        "drawn": "52461606929968",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "99998873",
+      "symbol": "USDG",
+      "canSupply": true,
+      "totalSupplied": "77344357029968",
+      "totalDrawn": "52461606929968",
+      "totalPremium": "0",
+      "utilizationRay": "888262940022046531316193660",
+      "borrowAprRay": "39478352889868734725164164",
+      "supplyAprRay": "28080127812480556678723575",
+      "availableLiquidity": "7538393070032",
+      "supplyCapRemaining": "12655642970032",
+      "borrowCapRemaining": "7538393070032"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "12",
+        "underlying": "0xCAcd6fd266aF91b8AeD52aCCc382b4e165586E29",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "9",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "0",
+        "maxLiquidationBonus": "10000",
+        "liquidationFee": "0"
+      },
+      "hub": {
+        "drawnRate": "37748449910077562147596016",
+        "drawnIndex": "1011990690182837796943401069",
+        "liquidity": "4244729974687930317251861",
+        "swept": "0",
+        "totalAdded": "28138917553250515795147748",
+        "drawnShares": "23645994434467368391993432",
+        "premiumShares": "0",
+        "totalDrawn": "23929526227796173450431561",
+        "totalPremium": "0",
+        "liquidityFee": "2000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9000",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "400",
+          "rateGrowthAfterOptimal": "3500"
+        }
+      },
+      "line": {
+        "addCap": "50000000000000000000000000",
+        "drawCap": "20000000000000000000000000",
+        "addedAssets": "28118892569715760925192328",
+        "drawn": "3845625923021963202007310",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "99976031",
+      "symbol": "frxUSD",
+      "canSupply": true,
+      "totalSupplied": "28118892569715760925192328",
+      "totalDrawn": "3845625923021963202007310",
+      "totalPremium": "0",
+      "utilizationRay": "849340122976745148320910327",
+      "borrowAprRay": "37748449910077562147596016",
+      "supplyAprRay": "25681230146040342574380490",
+      "availableLiquidity": "4244729974687930317251861",
+      "supplyCapRemaining": "21881107430284239074807672",
+      "borrowCapRemaining": "16154374076978036797992690"
+    },
+    {
+      "chainId": 1,
+      "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+      "liquidation": {
+        "targetHealthFactor": "1240000000000000000",
+        "healthFactorForMaxBonus": "900000000000000000",
+        "liquidationBonusFactor": "9000"
+      },
+      "reserve": {
+        "reserveId": "13",
+        "underlying": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f",
+        "hub": "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9",
+        "assetId": "6",
+        "decimals": 18,
+        "collateralRisk": "0",
+        "dynamicConfigKey": 0
+      },
+      "config": {
+        "collateralRisk": "0",
+        "paused": false,
+        "frozen": false,
+        "borrowable": true,
+        "receiveSharesEnabled": true
+      },
+      "dynamic": {
+        "collateralFactor": "0",
+        "maxLiquidationBonus": "10000",
+        "liquidationFee": "0"
+      },
+      "hub": {
+        "drawnRate": "39915871137397626220676738",
+        "drawnIndex": "1021679358042915083861345138",
+        "liquidity": "71194548570248378838092",
+        "swept": "0",
+        "totalAdded": "697558203988893509264158",
+        "drawnShares": "614209219594220377864777",
+        "premiumShares": "0",
+        "totalDrawn": "627524881179062936334701",
+        "totalPremium": "0",
+        "liquidityFee": "1000",
+        "irStrategy": "0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f",
+        "irData": {
+          "optimalUsageRatio": "9000",
+          "baseDrawnRate": "0",
+          "rateGrowthBeforeOptimal": "400",
+          "rateGrowthAfterOptimal": "3000"
+        }
+      },
+      "line": {
+        "addCap": "12000000000000000000000000",
+        "drawCap": "10000000000000000000000000",
+        "addedAssets": "697345531540167967208260",
+        "drawn": "597692944258979455001859",
+        "premium": "0",
+        "active": true,
+        "halted": false
+      },
+      "price": "100000000",
+      "symbol": "GHO",
+      "canSupply": true,
+      "totalSupplied": "697345531540167967208260",
+      "totalDrawn": "597692944258979455001859",
+      "totalPremium": "0",
+      "utilizationRay": "898107100591446589965226596",
+      "borrowAprRay": "39915871137397626220676738",
+      "supplyAprRay": "32317564232600932251643851",
+      "availableLiquidity": "71194548570248378838092",
+      "supplyCapRemaining": "11302654468459832032791740",
+      "borrowCapRemaining": "9402307055741020544998141"
+    }
+  ],
+  "user": "0xef29235bd01ffb53b063e0a6e05289517346d83a",
+  "rawUser": {
+    "stage1": [
+      {
+        "result": {
+          "riskPremium": "0",
+          "avgCollateralFactor": "719011323836894255",
+          "healthFactor": "1086811329742801730",
+          "totalCollateralValue": "5191392661390387966444658630100",
+          "totalDebtValueRay": "3434515272220056773203959429329575063973539212000000000000",
+          "activeCollateralCount": "2",
+          "borrowCount": "1"
+        },
+        "status": "success"
+      },
+      {
+        "result": true,
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          true,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          true,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "54407101375741040872",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          true,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "54407101375741040872",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "3149995816304215199023",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          true,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "3149995816304215199023",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          true,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "33938728644",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          true
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "34345539797",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      },
+      {
+        "result": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": [
+          false,
+          false
+        ],
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": [
+          "0",
+          "0"
+        ],
+        "status": "success"
+      }
+    ],
+    "stage2": [
+      {
+        "result": {
+          "collateralFactor": 8300,
+          "maxLiquidationBonus": 10555,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 8000,
+          "maxLiquidationBonus": 10666,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 8000,
+          "maxLiquidationBonus": 10777,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10555,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10555,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7600,
+          "maxLiquidationBonus": 10833,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "54407101375741040872",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7100,
+          "maxLiquidationBonus": 10777,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "3149995816304215199023",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10500,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "35010230",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 7800,
+          "maxLiquidationBonus": 10500,
+          "liquidationFee": 1000
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "79861213936835",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": {
+          "collateralFactor": 0,
+          "maxLiquidationBonus": 10000,
+          "liquidationFee": 0
+        },
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      },
+      {
+        "result": "0",
+        "status": "success"
+      }
+    ]
+  },
+  "positions": {
+    "chainId": 1,
+    "spoke": "0x94e7A5dCbE816e498b89aB752661904E2F56c485",
+    "user": "0xef29235bd01ffb53b063e0a6e05289517346d83a",
+    "account": {
+      "healthFactor": "1086811329742801730",
+      "riskPremium": "0",
+      "avgCollateralFactor": "719011323836894255",
+      "totalCollateralValue": "5191392661390387966444658630100",
+      "totalDebtValueRay": "3434515272220056773203959429329575063973539212000000000000",
+      "activeCollateralCount": "2",
+      "borrowCount": "1"
+    },
+    "reserves": [
+      {
+        "reserveId": "0",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": true,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "8300",
+          "maxLiquidationBonus": "10555",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "1",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "8000",
+          "maxLiquidationBonus": "10666",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "2",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "8000",
+          "maxLiquidationBonus": "10777",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "3",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": true,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "7800",
+          "maxLiquidationBonus": "10555",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "4",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "7800",
+          "maxLiquidationBonus": "10555",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "5",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "54407101375741040872",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "54407101375741040872",
+        "collateralAssets": "54407101375741040872",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": true,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "7600",
+          "maxLiquidationBonus": "10833",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "6",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "3149995816304215199023",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "3149995816304215199023",
+        "collateralAssets": "3149995816304215199023",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": true,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "7100",
+          "maxLiquidationBonus": "10777",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "7",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": true,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "7800",
+          "maxLiquidationBonus": "10500",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "35010230"
+      },
+      {
+        "reserveId": "8",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "7800",
+          "maxLiquidationBonus": "10500",
+          "liquidationFee": "1000"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "9",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "0",
+          "maxLiquidationBonus": "10000",
+          "liquidationFee": "0"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "10",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "0",
+          "maxLiquidationBonus": "10000",
+          "liquidationFee": "0"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "11",
+        "position": {
+          "drawnShares": "33938728644",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "34345539797",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": true,
+        "userDynamic": {
+          "collateralFactor": "0",
+          "maxLiquidationBonus": "10000",
+          "liquidationFee": "0"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "12",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "0",
+          "maxLiquidationBonus": "10000",
+          "liquidationFee": "0"
+        },
+        "walletBalance": "79861213936835",
+        "allowance": "0"
+      },
+      {
+        "reserveId": "13",
+        "position": {
+          "drawnShares": "0",
+          "premiumShares": "0",
+          "premiumOffsetRay": "0",
+          "suppliedShares": "0",
+          "dynamicConfigKey": 0
+        },
+        "supplied": "0",
+        "collateralAssets": "0",
+        "drawnDebt": "0",
+        "premiumDebtRay": "0",
+        "usingAsCollateral": false,
+        "borrowing": false,
+        "userDynamic": {
+          "collateralFactor": "0",
+          "maxLiquidationBonus": "10000",
+          "liquidationFee": "0"
+        },
+        "walletBalance": "0",
+        "allowance": "0"
+      }
+    ],
+    "gatewayApproved": true
+  },
+  "api": {
+    "data": {
+      "reserves": [
+        {
+          "onChainId": "5",
+          "asset": {
+            "underlying": {
+              "address": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+              "info": {
+                "symbol": "AAVE"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "borrowApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "19078205184151031832604"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "0"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.7600"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": false,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "6",
+          "asset": {
+            "underlying": {
+              "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+              "info": {
+                "symbol": "LINK"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "borrowApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "651369298248264058919483"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "0"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.7100"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": false,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "4",
+          "asset": {
+            "underlying": {
+              "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "info": {
+                "symbol": "cbBTC"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.000043885867068764504543064"
+            },
+            "borrowApy": {
+              "value": "0.003330456451948481215570934"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "14838488003"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "63905002"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.7800"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "9",
+          "asset": {
+            "underlying": {
+              "address": "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c",
+              "info": {
+                "symbol": "EURC"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.034819948203242230002378531"
+            },
+            "borrowApy": {
+              "value": "0.049382155231923405309136740"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "151753196586"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "548241948260"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.0000"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": false
+          }
+        },
+        {
+          "onChainId": "12",
+          "asset": {
+            "underlying": {
+              "address": "0xCAcd6fd266aF91b8AeD52aCCc382b4e165586E29",
+              "info": {
+                "symbol": "frxUSD"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.026013834196675343027717290"
+            },
+            "borrowApy": {
+              "value": "0.038469972852069302999253518"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "28118892798699742567065244"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "3845625969053685727039658"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.0000"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": false
+          }
+        },
+        {
+          "onChainId": "13",
+          "asset": {
+            "underlying": {
+              "address": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f",
+              "info": {
+                "symbol": "GHO"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.032845448109384122098215477"
+            },
+            "borrowApy": {
+              "value": "0.040723215676207430748359238"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "697345538686326221318313"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "597692951823993305204568"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.0000"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": false
+          }
+        },
+        {
+          "onChainId": "11",
+          "asset": {
+            "underlying": {
+              "address": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+              "info": {
+                "symbol": "USDG"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.028478090951396084253376465"
+            },
+            "borrowApy": {
+              "value": "0.040267979877436633968499009"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "77344357718654"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "52461607586708"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.0000"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": false
+          }
+        },
+        {
+          "onChainId": "10",
+          "asset": {
+            "underlying": {
+              "address": "0x8292Bb45bf1Ee4d140127049757C2E0fF06317eD",
+              "info": {
+                "symbol": "RLUSD"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.023793421126931865304208160"
+            },
+            "borrowApy": {
+              "value": "0.039053704987251685529583479"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "70572397676495575608"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "54046075538302013733"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.0000"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": false
+          }
+        },
+        {
+          "onChainId": "8",
+          "asset": {
+            "underlying": {
+              "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+              "info": {
+                "symbol": "USDT"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.070337878767634942823423956"
+            },
+            "borrowApy": {
+              "value": "0.084122921463272642643909976"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "20365393773212"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "12958060841229"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.7800"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "7",
+          "asset": {
+            "underlying": {
+              "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+              "info": {
+                "symbol": "USDC"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.061186714004106447431341400"
+            },
+            "borrowApy": {
+              "value": "0.073606003886563209284106548"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "22562914948150"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "20341917977684"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.7800"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "3",
+          "asset": {
+            "underlying": {
+              "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+              "info": {
+                "symbol": "WBTC"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.000042281600495840138417394"
+            },
+            "borrowApy": {
+              "value": "0.003306072320911902277779325"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "48577314209"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "399148994"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.7800"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "0",
+          "asset": {
+            "underlying": {
+              "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+              "info": {
+                "symbol": "WETH"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.017314773755005940274192810"
+            },
+            "borrowApy": {
+              "value": "0.022211985044973232596824482"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "43492618498506250272236"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "163363515280312111010"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.8300"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": true,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "2",
+          "asset": {
+            "underlying": {
+              "address": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+              "info": {
+                "symbol": "weETH"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "borrowApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "12974163448910485675670"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "0"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.8000"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": false,
+            "collateral": true
+          }
+        },
+        {
+          "onChainId": "1",
+          "asset": {
+            "underlying": {
+              "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+              "info": {
+                "symbol": "wstETH"
+              }
+            }
+          },
+          "summary": {
+            "supplyApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "borrowApy": {
+              "value": "0.000000000000000000000000000"
+            },
+            "supplied": {
+              "amount": {
+                "onChainValue": "13776035135368314203687"
+              }
+            },
+            "borrowed": {
+              "amount": {
+                "onChainValue": "0"
+              }
+            }
+          },
+          "settings": {
+            "collateralFactor": {
+              "value": "0.8000"
+            },
+            "collateralRisk": {
+              "value": "0.0000"
+            },
+            "borrowable": false,
+            "collateral": true
+          }
+        }
+      ],
+      "userPositions": [
+        {
+          "spoke": {
+            "address": "0x94e7A5dCbE816e498b89aB752661904E2F56c485"
+          },
+          "healthFactor": {
+            "current": "1.086811316118211056"
+          },
+          "riskPremium": null,
+          "averageCollateralFactor": {
+            "value": "0.719011323836894255"
+          },
+          "totalDebt": {
+            "current": {
+              "value": "34345.1532"
+            }
+          },
+          "totalCollateral": {
+            "current": {
+              "value": "51913.9266"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

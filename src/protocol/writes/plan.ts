@@ -1,0 +1,145 @@
+import type { Address } from 'viem';
+import type { SpokeMarket, UserReserve } from '../types';
+import { MAX_UINT256 } from '../math/units';
+import { borrowNativeTx, repayNativeTx, supplyNativeTx, withdrawNativeTx } from './gateway';
+import {
+  approveTx,
+  borrowTx,
+  repayTx,
+  setUserPositionManagerTx,
+  setUsingAsCollateralTx,
+  supplyTx,
+  withdrawTx,
+  type TxRequest
+} from './spoke';
+
+export type ActionKind = 'supply' | 'withdraw' | 'borrow' | 'repay' | 'collateral';
+
+export interface ActionInput {
+  kind: ActionKind;
+  market: SpokeMarket;
+  user: Address;
+  /** asset units; use `max: true` for full withdraw/repay */
+  amount: bigint;
+  max?: boolean;
+  /** collateral toggle target */
+  enable?: boolean;
+  /** route through NativeTokenGateway (only valid when the underlying is the wrapped native token) */
+  useNative?: boolean;
+  nativeTokenGateway: Address;
+  /** current user state (allowance, gateway approval); undefined when unknown → assume approvals needed */
+  userReserve?: UserReserve;
+  gatewayApproved?: boolean;
+  /** when supplying ERC20 as the first supply of a collateral-able reserve, also enable collateral */
+  enableCollateralAfterSupply?: boolean;
+}
+
+export type TxStepKind = 'approve' | 'setPositionManager' | 'action' | 'collateral';
+
+export interface TxStep {
+  kind: TxStepKind;
+  label: string;
+  description?: string;
+  request: TxRequest;
+}
+
+export interface TxPlan {
+  steps: TxStep[];
+  /** human-readable summary, e.g. "Supply 1.5 WETH" */
+  summary: string;
+}
+
+/** Repay-max approval buffer: debt keeps accruing between approve and repay (+0.1%, min 1 unit). */
+export const repayApprovalAmount = (debt: bigint) => debt + debt / 1000n + 1n;
+
+export function buildTxPlan(input: ActionInput): TxPlan {
+  const { kind, market, user, amount, max, useNative, nativeTokenGateway } = input;
+  const spoke = market.spoke;
+  const id = market.reserve.reserveId;
+  const symbol = useNative ? 'native' : market.symbol;
+  const steps: TxStep[] = [];
+  const allowance = input.userReserve?.allowance ?? 0n;
+
+  const ensureGateway = () => {
+    if (!input.gatewayApproved) {
+      steps.push({
+        kind: 'setPositionManager',
+        label: 'Enable native gateway',
+        description: 'One-time approval that lets the NativeTokenGateway act on your position for ETH/AVAX operations.',
+        request: setUserPositionManagerTx(spoke, nativeTokenGateway, true)
+      });
+    }
+  };
+  const ensureAllowance = (needed: bigint) => {
+    if (allowance < needed) {
+      steps.push({
+        kind: 'approve',
+        label: `Approve ${market.symbol}`,
+        description: 'Allows the Spoke to pull the tokens from your wallet.',
+        request: approveTx(market.reserve.underlying, spoke, needed)
+      });
+    }
+  };
+
+  switch (kind) {
+    case 'supply': {
+      if (useNative) {
+        ensureGateway();
+        steps.push({
+          kind: 'action',
+          label: 'Supply',
+          request: supplyNativeTx(nativeTokenGateway, spoke, id, amount, !!input.enableCollateralAfterSupply)
+        });
+      } else {
+        ensureAllowance(amount);
+        steps.push({ kind: 'action', label: 'Supply', request: supplyTx(spoke, id, amount, user) });
+        if (input.enableCollateralAfterSupply) {
+          steps.push({ kind: 'collateral', label: 'Enable as collateral', request: setUsingAsCollateralTx(spoke, id, true, user) });
+        }
+      }
+      return { steps, summary: `Supply ${symbol}` };
+    }
+    case 'withdraw': {
+      const amt = max ? MAX_UINT256 : amount;
+      if (useNative) {
+        ensureGateway();
+        steps.push({ kind: 'action', label: 'Withdraw', request: withdrawNativeTx(nativeTokenGateway, spoke, id, amt) });
+      } else {
+        steps.push({ kind: 'action', label: 'Withdraw', request: withdrawTx(spoke, id, amt, user) });
+      }
+      return { steps, summary: `Withdraw ${symbol}` };
+    }
+    case 'borrow': {
+      if (useNative) {
+        ensureGateway();
+        steps.push({ kind: 'action', label: 'Borrow', request: borrowNativeTx(nativeTokenGateway, spoke, id, amount) });
+      } else {
+        steps.push({ kind: 'action', label: 'Borrow', request: borrowTx(spoke, id, amount, user) });
+      }
+      return { steps, summary: `Borrow ${symbol}` };
+    }
+    case 'repay': {
+      if (useNative) {
+        ensureGateway();
+        // native repay must send the exact value; for "max" send debt + buffer, the gateway refunds the surplus
+        steps.push({
+          kind: 'action',
+          label: 'Repay',
+          request: repayNativeTx(nativeTokenGateway, spoke, id, max ? repayApprovalAmount(amount) : amount)
+        });
+      } else {
+        ensureAllowance(max ? repayApprovalAmount(amount) : amount);
+        steps.push({ kind: 'action', label: 'Repay', request: repayTx(spoke, id, max ? MAX_UINT256 : amount, user) });
+      }
+      return { steps, summary: `Repay ${symbol}` };
+    }
+    case 'collateral': {
+      steps.push({
+        kind: 'action',
+        label: input.enable ? 'Enable as collateral' : 'Disable as collateral',
+        request: setUsingAsCollateralTx(spoke, id, !!input.enable, user)
+      });
+      return { steps, summary: `${input.enable ? 'Enable' : 'Disable'} ${market.symbol} as collateral` };
+    }
+  }
+}

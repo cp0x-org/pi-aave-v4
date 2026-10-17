@@ -1,0 +1,69 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "useDefineForClassFields": true,
+        "lib": [
+            "DOM",
+            "DOM.Iterable",
+            "ESNext"
+        ],
+        "allowJs": false,
+        "skipLibCheck": true,
+        "esModuleInterop": false,
+        "allowSyntheticDefaultImports": true,
+        "strict": true,
+        "forceConsistentCasingInFileNames": true,
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "noEmit": true,
+        "jsx": "react-jsx",
+        "baseUrl": "src",
+        "paths": {
+            "ui-component/*": [
+                "ui-component/*"
+            ],
+            "hooks/*": [
+                "hooks/*"
+            ],
+            "config/*": [
+                "config/*"
+            ],
+            "components/*": [
+                "components/*"
+            ],
+            "utils/*": [
+                "utils/*"
+            ],
+            "types/*": [
+                "types/*"
+            ],
+            "features/*": [
+                "features/*"
+            ],
+            "protocol/*": [
+                "protocol/*"
+            ],
+            "abi/*": [
+                "abi/*"
+            ],
+            "@/*": [
+                "*"
+            ]
+        }
+    },
+    "exclude": [
+        "node_modules"
+    ],
+    "include": [
+        "src",
+        "tests",
+        "scripts"
+    ],
+    "references": [
+        {
+            "path": "./tsconfig.node.json"
+        }
+    ]
+}

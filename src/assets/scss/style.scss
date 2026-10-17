@@ -1,0 +1,29 @@
+// color variants
+@use 'themes-vars.module.scss' as *;
+
+@use './scrollbar.scss';
+
+// ==============================|| TAP HIGHLIGHT ||============================== //
+
+* {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+// ==============================|| NOTISTACK ||============================== //
+
+.notistack-Snackbar {
+  .notistack-MuiContent-warning {
+    background-color: $warningMain;
+    color: $grey900;
+  }
+  .notistack-MuiContent-success {
+    background-color: $successMain;
+    color: $grey900;
+  }
+  .notistack-MuiContent-error {
+    background-color: $errorMain;
+  }
+  .notistack-MuiContent-info {
+    background-color: #0288d1;
+  }
+}
