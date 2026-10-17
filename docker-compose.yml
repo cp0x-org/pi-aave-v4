@@ -1,0 +1,16 @@
+# Self-hosted Aave V4 interface.
+# Runtime settings (RPC endpoints with your keys, WalletConnect project id, API url) live in ./public/config.js,
+# which is mounted over the built one at container start — nothing is baked into the image at build time.
+services:
+  pi-aave-v4:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cp0x/pi-aave-v4-interface:0.1.0
+    container_name: pi-aave-v4-interface
+    restart: always
+    ports:
+      - "3003:4173"
+    volumes:
+      - ./public/config.js:/app/dist/config.js:ro
+    tty: true

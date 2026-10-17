@@ -1,16 +1,19 @@
+# Build stage: static Vite build. No RPC keys / WalletConnect id are needed here — they are provided at runtime
+# via config.js (mounted over /app/dist/config.js, see docker-compose.yml).
 FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-RUN npm install -g pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
 
 COPY pnpm-lock.yaml package.json ./
-RUN pnpm install
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 
 RUN pnpm run build
 
+# Runtime stage: static file server
 FROM node:20-alpine
 
 WORKDIR /app

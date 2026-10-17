@@ -17,7 +17,7 @@ import { IconSettings } from '@tabler/icons-react';
 import { createPublicClient, http } from 'viem';
 import { ChainIcon } from 'components/ChainIcon';
 import { CHAINS, type SupportedChainId } from 'config/chains';
-import { useRpcSettings } from 'hooks/useRpcSettings';
+import { defaultRpcUrlsFor, useRpcSettings } from 'hooks/useRpcSettings';
 
 type TestResult = { ok: true; ms: number; block: bigint } | { ok: false; error: string };
 
@@ -69,8 +69,8 @@ export default function RpcSettingsDialog() {
         <DialogTitle>RPC endpoints</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            All data is read from, and transactions are sent through, these endpoints. A custom URL is tried first, then the bundled public
-            RPCs as fallback. Stored only in this browser. Use <code>http://127.0.0.1:8545</code> for a local fork.
+            All data is read from, and transactions are sent through, these endpoints. A custom URL is tried first, then the defaults of
+            this instance as fallback. Stored only in this browser. Use <code>http://127.0.0.1:8545</code> for a local fork.
           </Typography>
           <Stack spacing={2.5}>
             {Object.values(CHAINS).map((c) => {
@@ -82,7 +82,7 @@ export default function RpcSettingsDialog() {
                     <ChainIcon chainId={c.id} size={18} showName />
                   </Box>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                    Defaults: {c.rpcs.join(', ')}
+                    Defaults: {defaultRpcUrlsFor(id).join(', ')}
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1 }}>
                     <TextField

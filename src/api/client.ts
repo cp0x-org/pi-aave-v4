@@ -1,11 +1,12 @@
 /**
  * Optional Aave V4 GraphQL API client (history, holders, activity). Never required for core functions:
  * every hook built on it degrades to "no data" when the endpoint is unset or unreachable.
- * Point VITE_AAVE_API_URL at https://api.v4.aave.com/graphql or at your own proxy.
+ * Point VITE_AAVE_API_URL (build) or AAVE_API_URL in public/config.js (runtime) at https://api.v4.aave.com/graphql or at your own proxy.
  */
 import { getAddress } from 'viem';
+import { resolveApiUrl } from 'config/runtime';
 
-export const API_URL: string | undefined = (import.meta.env.VITE_AAVE_API_URL as string | undefined)?.trim() || undefined;
+export const API_URL: string | undefined = resolveApiUrl();
 export const apiEnabled = () => !!API_URL;
 
 export class ApiError extends Error {}

@@ -1,0 +1,12 @@
+node_modules
+dist
+.vite
+.idea
+.git
+.claude
+docs
+tests/fixtures
+# local env must never be baked into the image; runtime values come from public/config.js
+.env
+.env.local
+.env.*.local

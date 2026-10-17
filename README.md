@@ -49,10 +49,37 @@ pnpm lint         # eslint
 pnpm test         # vitest
 ```
 
-Environment (`.env`, see `.env.example`):
+Build-time environment (`.env`, see `.env.example`):
 
 - `VITE_AAVE_API_URL` — Aave V4 GraphQL endpoint (default `https://api.v4.aave.com/graphql`; point it at your own proxy if needed). Used only for rate history, Merkl rewards / underlying yield in APY, top depositors and the activity feed. Leave empty to run fully on-chain without these sections.
 - `VITE_WALLETCONNECT_PROJECT_ID` — optional; enables WalletConnect. Injected wallets work without it.
+
+## Runtime configuration (`public/config.js`)
+
+Deployment-specific values are **not** baked into the build. `index.html` loads `/config.js` before the bundle; it sets `window._env_`:
+
+```js
+window._env_ = {
+  WALLETCONNECT_PROJECT_ID: '',   // empty = WalletConnect disabled
+  AAVE_API_URL: '',               // empty = build default, null = API disabled
+  RPC_URLS: {                     // string or array per chain id; tried before the bundled public RPCs
+    1: 'https://eth-mainnet.g.alchemy.com/v2/<key>',
+    8453: ['https://base-mainnet.g.alchemy.com/v2/<key>', 'https://base.drpc.org']
+  }
+};
+```
+
+RPC priority per network: custom URL entered by the user in the RPC settings → `RPC_URLS` from `config.js` → bundled public endpoints (`src/config/chains.ts`). Any key may be omitted. The committed `public/config.js` holds empty defaults so the app works out of the box and the same `dist/` can be reused for IPFS (where `config.js` is simply empty).
+
+## Self-host (Docker)
+
+```bash
+# 1. put your RPC keys / WalletConnect id into public/config.js (or point the volume at another file)
+# 2. build and run; config.js is mounted read-only over the built one, nothing is baked into the image
+docker compose up -d --build        # http://localhost:3003
+```
+
+To change RPCs later edit the mounted `config.js` and reload the page — no rebuild or restart needed.
 
 ## Project docs
 
