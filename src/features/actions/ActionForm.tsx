@@ -48,7 +48,13 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   const [input, setInput] = useState('');
   const [isMax, setIsMax] = useState(false);
   const [useNative, setUseNative] = useState(true);
-  const runner = useTxRunner(chainId, viewAddress, spoke.address);
+  const runner = useTxRunner(
+    chainId,
+    viewAddress,
+    spoke.address,
+    kind + ':' + market.reserve.reserveId,
+    [input, isMax, useNative].join(':')
+  );
 
   const chain = CHAINS[chainId];
   const dep = getDeployment(chainId)!;
@@ -67,9 +73,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   useEffect(() => {
     setInput('');
     setIsMax(false);
-    runner.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, market.spoke, market.reserve.reserveId]);
+  }, [kind, chainId, viewAddress, market.spoke, market.reserve.reserveId]);
 
   const pending = useMemo<SimAction | undefined>(
     () => (amount && amount > 0n ? { type: kind, reserveId: market.reserve.reserveId, amount } : undefined),
@@ -97,7 +101,13 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   let cta = TITLES[kind].cta;
   let disabled = false;
   let onClick: () => void = () => {};
-  if (!isConnected) {
+  if (runner.busy) {
+    cta = 'Processing…';
+    disabled = true;
+  } else if (runner.pending) {
+    cta = 'Check transaction status';
+    onClick = runner.check;
+  } else if (!isConnected) {
     cta = viewAddress ? 'Read-only: connect a wallet' : 'Connect wallet';
     onClick = () => openConnectModal?.();
     disabled = !openConnectModal;
@@ -116,9 +126,6 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     disabled = true;
   } else if (hfBlocked) {
     cta = 'Health factor would drop below 1';
-    disabled = true;
-  } else if (runner.state.running) {
-    cta = 'Processing…';
     disabled = true;
   } else {
     const plan = buildTxPlan({
@@ -140,8 +147,9 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     });
     cta = plan.steps.length > 1 ? `${plan.steps[0].label} → ${TITLES[kind].cta}` : TITLES[kind].cta;
     onClick = async () => {
-      const ok = await runner.run(plan);
-      if (ok) {
+      const summary = TITLES[kind].cta + ' ' + formatUnits(amount, decimals) + ' ' + symbol + (isMax ? ' (Max)' : '');
+      const outcome = await runner.run({ ...plan, summary });
+      if (outcome === 'done') {
         setInput('');
         setIsMax(false);
       }
@@ -262,7 +270,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         >
           {cta}
         </Button>
-        {(runner.state.running || runner.state.finished) && <TxStepper state={runner.state} chainId={chainId} />}
+        <TxStepper state={runner.state} chainId={chainId} />
       </Box>
     </Box>
   );

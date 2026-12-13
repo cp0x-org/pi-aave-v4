@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogTitle, Switch, Tooltip } from '@mui/material';
+import { Button, Dialog, DialogContent, DialogTitle, Switch, Tooltip } from '@mui/material';
 import type { Address } from 'viem';
 import { useAccount } from 'wagmi';
 import type { SpokeMarket, UserReserve } from 'protocol/types';
@@ -9,7 +9,6 @@ import { WAD } from 'protocol/math/units';
 import type { SpokeUserData } from 'hooks/useUserPositions';
 import { getDeployment } from 'config/deployments';
 import { formatBps } from 'utils/format';
-import { dispatchError } from 'utils/snackbar';
 import TxStepper from './TxStepper';
 import { useTxRunner } from './useTxRunner';
 
@@ -25,7 +24,7 @@ interface Props {
 /** Collateral on/off toggle that sends setUsingAsCollateral; disabled when the change would break the HF. */
 export default function CollateralSwitch({ chainId, entry, market, userReserve, user, size = 'small' }: Props) {
   const { address, chainId: walletChainId, isConnected } = useAccount();
-  const runner = useTxRunner(chainId, user, market.spoke);
+  const runner = useTxRunner(chainId, user, market.spoke, 'collateral:' + market.reserve.reserveId);
   const [open, setOpen] = useState(false);
   const canCollateral = market.dynamic.collateralFactor > 0n;
   const owner = isConnected && address?.toLowerCase() === user.toLowerCase() && walletChainId === chainId;
@@ -52,29 +51,43 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
       nativeTokenGateway: getDeployment(chainId)!.nativeTokenGateway
     });
     setOpen(true);
-    const ok = await runner.run(plan);
-    if (!ok) dispatchError('Collateral update failed');
-    setTimeout(() => setOpen(false), ok ? 800 : 2500);
+    const outcome = await runner.run(plan);
+    if (outcome === 'done') setOpen(false);
   };
 
   return (
     <>
-      <Tooltip title={title} arrow>
-        <span onClick={(e) => e.stopPropagation()}>
-          <Switch
-            size={size}
-            checked={userReserve.usingAsCollateral}
-            disabled={!canCollateral || !owner || wouldBreak || runner.state.running}
-            onChange={toggle}
-          />
-        </span>
-      </Tooltip>
-      <Dialog open={open} onClose={() => !runner.state.running && setOpen(false)} onClick={(e) => e.stopPropagation()}>
-        <DialogTitle>
-          {enable ? 'Enable' : 'Disable'} {market.symbol} as collateral
-        </DialogTitle>
+      {runner.pending ? (
+        <Button
+          size="small"
+          onClick={(event) => {
+            event.stopPropagation();
+            setOpen(true);
+          }}
+        >
+          View transaction
+        </Button>
+      ) : (
+        <Tooltip title={title} arrow>
+          <span onClick={(e) => e.stopPropagation()}>
+            <Switch
+              size={size}
+              checked={userReserve.usingAsCollateral}
+              disabled={!canCollateral || !owner || wouldBreak || runner.busy}
+              onChange={toggle}
+            />
+          </span>
+        </Tooltip>
+      )}
+      <Dialog open={open} onClose={() => setOpen(false)} onClick={(e) => e.stopPropagation()}>
+        <DialogTitle>{runner.state.summary ?? (enable ? 'Enable' : 'Disable') + ' ' + market.symbol + ' as collateral'}</DialogTitle>
         <DialogContent>
           <TxStepper state={runner.state} chainId={chainId} />
+          {runner.pending && (
+            <Button disabled={runner.busy} onClick={runner.check}>
+              Check transaction status
+            </Button>
+          )}
         </DialogContent>
       </Dialog>
     </>
