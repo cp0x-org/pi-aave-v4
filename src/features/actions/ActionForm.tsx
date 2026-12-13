@@ -153,16 +153,12 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
       <Box
         sx={{
           width: '100%',
-          p: '0 20px',
-          border: '1px solid',
-          borderRadius: '12px',
-          borderColor: theme.palette.grey[800],
-          backgroundColor: theme.palette.background.paper,
-          zIndex: 2,
-          position: 'relative'
+          p: 2,
+          borderRadius: 'var(--r-control)',
+          bgcolor: 'var(--surface2)'
         }}
       >
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2, mb: 1 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1 }}>
           <Box>
             <Typography variant="body2" fontWeight="bold">
               {TITLES[kind].title}
@@ -171,7 +167,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
               {TITLES[kind].subtitle}
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pr: 1 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 0, overflowWrap: 'anywhere' }}>
             <TokenIcon symbol={display.symbol} size={40} />
             <Typography fontWeight="bold" variant="body2">
               {symbol}
@@ -185,11 +181,27 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
           onChange={(e) => onInput(e.target.value)}
           placeholder="0"
           inputProps={{ inputMode: 'decimal', 'aria-label': 'amount' }}
+          sx={{
+            '& .MuiInputBase-input': {
+              boxSizing: 'border-box',
+              fontWeight: 600,
+              fontSize: 'clamp(16px, 4.2vw, 24px)',
+              fontVariantNumeric: 'tabular-nums',
+              letterSpacing: 'var(--t-amount-tracking)',
+              lineHeight: 'var(--lh-default)',
+              padding: '12px 14px',
+              height: 'auto',
+              minWidth: '14ch',
+              maxWidth: '100%',
+              width: '100%',
+              '@supports (field-sizing: content)': { fieldSizing: 'content', width: 'auto' }
+            }
+          }}
         />
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: -1, mb: 1.5 }}>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5, px: 1.75 }}>
           {amount && amount > 0n ? formatUsd(amountToUsd(amount, decimals, market.price)) : ' '}
         </Typography>
-        <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+        <Box sx={{ display: 'flex', gap: 1 }}>
           {[25, 50, 75, 100].map((pct) => (
             <Button
               key={pct}
@@ -198,9 +210,11 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
               onClick={() => setPercent(pct)}
               disabled={limit.max === 0n}
               sx={{
-                flex: 1,
-                bgcolor: isMax && pct === 100 ? theme.palette.secondary.main : 'transparent',
-                color: isMax && pct === 100 ? theme.palette.background.paper : 'inherit'
+                flex: '1 1 0',
+                minWidth: 0,
+                px: 1,
+                bgcolor: isMax && pct === 100 ? theme.palette.primary.light : 'var(--surface3)',
+                color: isMax && pct === 100 ? 'text.primary' : 'text.secondary'
               }}
             >
               {pct === 100 ? 'Max' : `${pct}%`}
@@ -209,21 +223,10 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         </Box>
       </Box>
 
-      <Box
-        sx={{
-          width: '100%',
-          p: '25px 20px',
-          border: '1px solid',
-          borderTop: 'none',
-          borderBottomLeftRadius: '12px',
-          borderBottomRightRadius: '12px',
-          borderColor: theme.palette.grey[800],
-          mt: '-25px'
-        }}
-      >
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
+      <Box sx={{ pt: 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, overflowWrap: 'anywhere' }}>
           <Typography variant="body1">{limit.label}:</Typography>
-          <Typography variant="body1">
+          <Typography variant="body1" sx={{ textAlign: 'right' }}>
             {formatAmount(limit.max, decimals, { compact: false })} {symbol}
           </Typography>
         </Box>
@@ -258,7 +261,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
           color="primary"
           onClick={onClick}
           disabled={disabled}
-          sx={{ height: 54, width: '100%', mt: 2.5, fontSize: 17, fontWeight: 700 }}
+          sx={{ minHeight: 54, width: '100%', mt: 2.5, fontSize: 'var(--t-nav-size)', fontWeight: 600 }}
         >
           {cta}
         </Button>

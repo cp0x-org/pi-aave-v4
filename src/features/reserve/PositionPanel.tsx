@@ -30,7 +30,7 @@ export default function PositionPanel({ chainId, spoke, market, pending }: Props
         <Typography variant="h4" sx={{ mb: 2 }}>
           Your position
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
           Connect a wallet or use “Watch address” in the header to see your position on the {spoke.name} market.
         </Typography>
       </Paper>
@@ -58,11 +58,20 @@ export default function PositionPanel({ chainId, spoke, market, pending }: Props
 
   return (
     <Paper sx={{ p: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 2 }}>
         <Typography variant="h4">Your position</Typography>
-        <Chip size="small" variant="outlined" label={`${isWatching ? 'Watching ' : ''}${shortAddress(address)}`} />
+        <Chip
+          size="small"
+          variant="outlined"
+          label={
+            <>
+              {isWatching ? 'Watching ' : ''}
+              <span style={{ textTransform: 'none' }}>{shortAddress(address)}</span>
+            </>
+          }
+        />
       </Box>
-      <Stack spacing={1} sx={{ mb: 2 }}>
+      <Stack spacing={1} sx={{ mb: 2, overflowWrap: 'anywhere' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
           <Typography variant="body2" color="text.secondary">
             Deposited
@@ -94,13 +103,13 @@ export default function PositionPanel({ chainId, spoke, market, pending }: Props
           <Typography variant="body2" color="text.secondary">
             Wallet balance
           </Typography>
-          <Typography variant="body2">
+          <Typography variant="body2" sx={{ textAlign: 'right' }}>
             {formatAmount(mine?.walletBalance ?? 0n, market.reserve.decimals, { compact: false })} {sym}
           </Typography>
         </Box>
       </Stack>
       <Divider sx={{ mb: 1 }} />
-      <Typography variant="h5" sx={{ mb: 0.5, color: 'text.secondary' }}>
+      <Typography variant="h5" sx={{ mb: 0.5, color: 'text.secondary', overflowWrap: 'anywhere' }}>
         {spoke.name} market account
       </Typography>
       <HealthFactorPreview before={before} after={sim?.after} />

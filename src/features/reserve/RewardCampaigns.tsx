@@ -1,4 +1,4 @@
-import { Chip, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Chip, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { TokenIcon } from 'components/TokenIcon';
 import { useReserveExtras } from 'api/hooks';
 import { extrasKey } from 'api/queries';
@@ -20,40 +20,42 @@ export default function RewardCampaigns({ market }: { market: SpokeMarket }) {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Reward campaigns set up by Merkl. Claims are made on Merkl, not through this interface.
       </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>Reward asset</TableCell>
-            <TableCell>Side</TableCell>
-            <TableCell align="right">Reward APY</TableCell>
-            <TableCell align="right">Status</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((r, i) => {
-            const active = Date.parse(r.endDate) > Date.now();
-            return (
-              <TableRow key={i}>
-                <TableCell>
-                  <TokenIcon symbol={r.token} size={24} />
-                  <Typography component="span" variant="body2" sx={{ ml: 1 }}>
-                    {r.token}
-                  </Typography>
-                </TableCell>
-                <TableCell>{r.side}</TableCell>
-                <TableCell align="right">{formatPercent(r.apy)}</TableCell>
-                <TableCell align="right">
-                  <Chip
-                    size="small"
-                    color={active ? 'success' : 'default'}
-                    label={active ? `Active until ${new Date(r.endDate).toLocaleDateString('en-GB')}` : 'Ended'}
-                  />
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Reward asset</TableCell>
+              <TableCell>Side</TableCell>
+              <TableCell align="right">Reward APY</TableCell>
+              <TableCell align="right">Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.map((r, i) => {
+              const active = Date.parse(r.endDate) > Date.now();
+              return (
+                <TableRow key={i}>
+                  <TableCell>
+                    <TokenIcon symbol={r.token} size={24} />
+                    <Typography component="span" variant="body2" sx={{ ml: 1 }}>
+                      {r.token}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>{r.side}</TableCell>
+                  <TableCell align="right">{formatPercent(r.apy)}</TableCell>
+                  <TableCell align="right">
+                    <Chip
+                      size="small"
+                      color={active ? 'success' : 'default'}
+                      label={active ? `Active until ${new Date(r.endDate).toLocaleDateString('en-GB')}` : 'Ended'}
+                    />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Paper>
   );
 }

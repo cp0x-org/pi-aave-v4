@@ -15,8 +15,7 @@ import {
   TableHead,
   TableRow,
   Tooltip,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import { ChainIcon } from 'components/ChainIcon';
 import { TokenIcon } from 'components/TokenIcon';
@@ -40,13 +39,12 @@ import ActivityList from './ActivityList';
 import { apiEnabled } from 'api/hooks';
 
 function Stat({ label, value, tooltip }: { label: string; value: React.ReactNode; tooltip?: string }) {
-  const theme = useTheme();
   const body = (
     <Stack spacing={0.5}>
       <Typography variant="h4" component="div">
         {value}
       </Typography>
-      <Typography variant="body2" sx={{ color: theme.palette.grey[500] }}>
+      <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
     </Stack>
@@ -78,13 +76,20 @@ function SpokeCard({ data }: { data: SpokeUserData }) {
   return (
     <Paper sx={{ p: 3, mb: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, flexWrap: 'wrap' }}>
-        <Typography variant="h3">{spoke.name} market</Typography>
+        <Typography variant="h3" sx={{ overflowWrap: 'anywhere' }}>
+          {spoke.name} market
+        </Typography>
         <Chip
           size="small"
           clickable
           component={RouterLink}
           to={`/hub/${chainId}/${markets[0]?.reserve.hub ?? ''}`}
-          label={`${hubNames} hub`}
+          label={
+            <>
+              <span style={{ textTransform: 'none' }}>{hubNames}</span> hub
+            </>
+          }
+          sx={{ '& .MuiChip-label': { whiteSpace: 'normal', overflowWrap: 'anywhere' } }}
         />
         <ChainIcon chainId={chainId} size={18} showName />
       </Box>
@@ -244,7 +249,18 @@ export default function DashboardPage() {
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Typography variant="h3">Dashboard</Typography>
-          {address && <Chip size="small" label={`${isWatching ? 'Watching ' : ''}${shortAddress(address)}`} variant="outlined" />}
+          {address && (
+            <Chip
+              size="small"
+              label={
+                <>
+                  {isWatching ? 'Watching ' : ''}
+                  <span style={{ textTransform: 'none' }}>{shortAddress(address)}</span>
+                </>
+              }
+              variant="outlined"
+            />
+          )}
         </Box>
         <Box sx={{ minWidth: 220 }}>
           <NetworkSelect value={chain} onChange={setChain} />

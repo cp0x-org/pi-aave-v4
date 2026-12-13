@@ -1,6 +1,6 @@
 import '@mui/material/styles';
 
-declare module '@mui/material/styles' {
+declare module '@mui/material/styles/createPalette' {
   interface PaletteColor {
     100: string;
     200: string;

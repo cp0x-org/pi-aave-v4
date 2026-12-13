@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Box, Paper, Tab, Tabs, Typography, useTheme } from '@mui/material';
+import { Box, Paper, Tab, Tabs, Typography } from '@mui/material';
 import ActionForm from 'features/actions/ActionForm';
 import CollateralSwitch from 'features/actions/CollateralSwitch';
 import type { SpokeConfig } from 'config/deployments';
@@ -22,7 +22,6 @@ interface Props {
 
 /** Action tabs, limited to what the reserve allows: deposit/withdraw when suppliable, borrow/repay when borrowable. */
 export default function ActionsPanel({ chainId, spoke, market, initialAction, onPendingChange }: Props) {
-  const theme = useTheme();
   const { address } = useViewAddress();
   const { entry } = useSpokeUser(chainId, spoke, address);
   const kinds = useMemo<Kind[]>(() => {
@@ -50,20 +49,23 @@ export default function ActionsPanel({ chainId, spoke, market, initialAction, on
   }
 
   return (
-    <Paper sx={{ mb: 3, backgroundColor: 'background.default' }}>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+    <Paper sx={{ mb: 3 }}>
+      <Box sx={{ px: 1.5, pt: 1.5 }}>
         <Tabs
           value={kinds.indexOf(kind)}
           onChange={(_, i) => setKind(kinds[i])}
           variant="fullWidth"
-          sx={{ '& .MuiTab-root': { minWidth: 0, px: 1.5, fontSize: 14 } }}
+          sx={{
+            '& .MuiTabs-list': { flexWrap: 'wrap' },
+            '& .MuiTab-root': { flexBasis: 'auto', minWidth: 0, px: 1, textTransform: 'none', fontSize: 'var(--t-small-size)' }
+          }}
         >
           {kinds.map((k) => (
             <Tab key={k} label={LABELS[k]} />
           ))}
         </Tabs>
       </Box>
-      <Box sx={{ p: 3, bgcolor: theme.palette.background.paper }}>
+      <Box sx={{ p: { xs: 2, sm: 3 } }}>
         <ActionForm chainId={chainId} spoke={spoke} market={market} kind={kind} entry={entry} onPendingChange={onPendingChange} />
         {market.canSupply && market.dynamic.collateralFactor > 0n && entry && userReserve && address && userReserve.supplied > 0n && (
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2, px: 0.5 }}>

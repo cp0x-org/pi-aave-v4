@@ -1,72 +1,40 @@
-import { useEffect } from 'react';
-import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
+import { matchPath, Outlet, useHref, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { AppShell } from '@cp0x/pi-ui';
 
-// material-ui
-import { styled, useTheme } from '@mui/material/styles';
-import AppBar from '@mui/material/AppBar';
-import Container from '@mui/material/Container';
-import Toolbar from '@mui/material/Toolbar';
+import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
+import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
-import Tab, { TabProps } from '@mui/material/Tab';
 
-// project imports
-import Footer from './Footer';
-import Header from './Header';
-import MainContentStyled from './MainContentStyled';
-import MainCard from 'ui-component/cards/MainCard';
+import { donate, footerLinks, socials } from './Footer';
+import { menuItems } from './Header/MenuItems';
+import ConnectButtonCustom from 'components/ConnectButtonCustom';
+import { DASHBOARD_PATH } from 'config/theme';
+import RpcSettingsDialog from 'features/settings/RpcSettingsDialog';
+import WatchAddress from 'features/settings/WatchAddress';
 import PageErrorBoundary from 'ui-component/PageErrorBoundary';
-import { ThemeMode } from 'config/theme';
-import useConfig from 'hooks/useConfig';
+import './MainLayout.css';
 
-// ==============================|| MAIN LAYOUT ||============================== //
-
-const AntTabs = styled(Tabs)(({ theme }) => ({
-  background: theme.palette.mode === ThemeMode.DARK ? theme.palette.dark[800] : theme.palette.primary.light,
-  width: 'fit-content',
-  borderBottom: 'none',
-  '& .MuiTabs-flexContainer': {
-    border: '1px solid',
-    borderRadius: '12px',
-    borderColor: '#3F3F3F',
-    height: '61px'
-  },
-  '& .MuiTabs-scroller': {
-    borderBottom: 'none'
-  },
-  borderRadius: '12px',
-  boxShadow: 'none',
-  '& .MuiTabs-indicator': {
-    backgroundColor: theme.palette.secondary.main,
-    height: 0
-  }
-}));
-
-const AntTab = styled((props: TabProps) => <Tab disableRipple {...props} />)(({ theme }) => ({
+const SectionTab = styled(Tab)({
+  fontSize: 'var(--t-nav-size)',
+  fontWeight: 600,
+  whiteSpace: 'nowrap',
   textTransform: 'none',
   minWidth: 0,
-  fontWeight: theme.typography.fontWeightRegular,
-  fontFamily: 'Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif',
-  fontSize: '16px',
-  color: theme.palette.grey[100],
-  '&.MuiTab-root': {
-    borderRight: '1px solid #3F3F3F',
-    borderColor: '#3F3F3F',
-    minWidth: '125px'
+  maxWidth: 'none',
+  paddingInline: 'clamp(12px, 3vw, 24px)',
+  color: 'var(--muted)',
+  '@media (max-width: 599.95px)': {
+    fontSize: 'var(--t-body-size)',
+    paddingInline: 'clamp(8px, 2.5vw, 24px)'
   },
-  '&:hover': {
-    color: theme.palette.grey[500],
-    opacity: 1
-  },
-  '&.Mui-selected': {
-    color: theme.palette.background.default,
-    backgroundColor: theme.palette.secondary.main,
-    fontWeight: theme.typography.fontWeightMedium
-  },
-  '&.Mui-focusVisible': {
-    backgroundColor: theme.palette.secondary.main
+  '&.Mui-selected, &.Mui-selected:hover': {
+    color: 'var(--ink)',
+    backgroundColor: 'var(--accent-bg)'
   }
-}));
+});
 
 const TABS = [
   { label: 'Dashboard', path: 'dashboard' },
@@ -75,19 +43,48 @@ const TABS = [
 ] as const;
 
 export default function MainLayout() {
-  const theme = useTheme();
-  const { borderRadius, container } = useConfig();
   const navigate = useNavigate();
   const location = useLocation();
+  const homeHref = useHref('/');
   const [searchParams] = useSearchParams();
+  const shellRef = useRef<HTMLDivElement>(null);
+  const isHome = location.pathname === '/' || matchPath(DASHBOARD_PATH, location.pathname) !== null;
 
-  // Market detail pages highlight Supply or Borrow depending on the requested action
+  // Market detail pages highlight Deposit or Borrow depending on the requested action.
   const marketAction = searchParams.get('action');
   const currentTabIndex = location.pathname.startsWith('/market')
     ? marketAction === 'borrow' || marketAction === 'repay'
       ? 2
       : 1
     : TABS.findIndex((tab) => location.pathname.startsWith(`/${tab.path}`));
+
+  const nav = menuItems.map(({ title, href, opensInNewTab }) => ({
+    label: title,
+    href: href === '/' ? homeHref : href,
+    newTab: opensInNewTab
+  }));
+
+  const handleShellClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
+    const header = link?.closest('header');
+    if (!link || header?.parentElement?.parentElement !== event.currentTarget) return;
+
+    if (
+      link.getAttribute('href') !== homeHref ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    navigate('/', { replace: isHome && location.search === '' && location.hash === '' });
+  };
 
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
@@ -97,32 +94,64 @@ export default function MainLayout() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  return (
-    <Box sx={{ display: 'flex' }}>
-      <AppBar enableColorOnDark position="fixed" color="inherit" elevation={0} sx={{ bgcolor: 'background.default' }}>
-        <Toolbar sx={{ p: 1.25 }}>
-          <Header />
-        </Toolbar>
-      </AppBar>
+  useLayoutEffect(() => {
+    const header = shellRef.current?.querySelector<HTMLElement>(':scope > div > header');
+    if (!header || typeof ResizeObserver === 'undefined') return;
 
-      <MainContentStyled {...{ borderRadius, marginTop: 80 }}>
-        <Container
-          maxWidth={'lg'}
-          sx={{
-            ...(!container && { px: { xs: 0 } }),
-            minHeight: 'calc(100vh - 228px)',
-            display: 'flex',
-            flexDirection: 'column'
-          }}
-        >
-          <MainCard>
-            <AntTabs value={currentTabIndex === -1 ? false : currentTabIndex} centered>
+    const rootStyle = document.documentElement.style;
+    const updateHeaderHeight = () => rootStyle.setProperty('--app-header-h', `${header.offsetHeight}px`);
+    updateHeaderHeight();
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header, { box: 'border-box' });
+
+    return () => {
+      observer.disconnect();
+      rootStyle.removeProperty('--app-header-h');
+    };
+  }, []);
+
+  return (
+    <div ref={shellRef} className="aave-shell" onClick={handleShellClick}>
+      <AppShell
+        product="Aave V4"
+        homeHref={homeHref}
+        nav={nav}
+        actions={
+          <>
+            <RpcSettingsDialog />
+            <WatchAddress />
+            <ConnectButtonCustom chainStatus="icon" showBalance={false} />
+          </>
+        }
+        labels={{
+          menu: 'Open site menu',
+          closeMenu: 'Close site menu',
+          nav: 'cp0x site links',
+          copied: 'Copied',
+          copyFailed: 'Failed to copy address',
+          copyAddress: (label) => `Copy ${label} address`
+        }}
+        donate={donate}
+        socials={socials}
+        footerLinks={footerLinks}
+      >
+        <Container data-ui="page" maxWidth="lg" sx={{ pt: 2, pb: 2 }}>
+          <Box component="nav" aria-label="App sections">
+            <Tabs
+              value={currentTabIndex === -1 ? false : currentTabIndex}
+              centered
+              sx={{
+                width: 'fit-content',
+                maxWidth: '100%',
+                mx: 'auto',
+                '& .MuiTabs-list': { flexWrap: 'wrap', justifyContent: 'center' }
+              }}
+            >
               {TABS.map((tab, index) => (
-                <AntTab
-                  wrapped
+                <SectionTab
                   key={tab.path}
                   label={tab.label}
-                  sx={{ color: theme.palette.grey[100] }}
+                  aria-controls="main-content"
                   onClick={() => {
                     const tabPath = `/${tab.path}`;
                     if (currentTabIndex === index && location.pathname === tabPath) {
@@ -133,16 +162,15 @@ export default function MainLayout() {
                   }}
                 />
               ))}
-            </AntTabs>
-            <Box sx={{ pt: 3 }}>
-              <PageErrorBoundary resetKey={location.pathname}>
-                <Outlet />
-              </PageErrorBoundary>
-            </Box>
-          </MainCard>
+            </Tabs>
+          </Box>
+          <Box id="main-content" sx={{ pt: 3 }}>
+            <PageErrorBoundary resetKey={location.pathname}>
+              <Outlet />
+            </PageErrorBoundary>
+          </Box>
         </Container>
-        <Footer />
-      </MainContentStyled>
-    </Box>
+      </AppShell>
+    </div>
   );
 }

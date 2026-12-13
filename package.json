@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.6.2",
   "dependencies": {
     "@aave-dao/aave-address-book": "^4.72.1",
+    "@cp0x/pi-ui": "file:vendor/pi-ui",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.0",
     "@fontsource/inter": "5.2.5",

@@ -13,8 +13,7 @@ import {
   Skeleton,
   Stack,
   Tooltip,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -42,7 +41,7 @@ import RewardCampaigns from './RewardCampaigns';
 
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <Stack spacing={0.25}>
+    <Stack spacing={0.25} sx={{ overflowWrap: 'anywhere' }}>
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
@@ -64,10 +63,10 @@ function Param({ label, value, tooltip }: { label: string; value: React.ReactNod
       sx={{
         display: 'flex',
         justifyContent: 'space-between',
-        alignItems: 'center',
+        alignItems: 'baseline',
+        gap: 2,
         py: 1,
-        borderBottom: '1px solid',
-        borderColor: 'divider'
+        overflowWrap: 'anywhere'
       }}
     >
       <Typography variant="body2" color="text.secondary">
@@ -111,7 +110,17 @@ function CapacityBar({
         </Typography>
         <Typography variant="body2">{cap === null ? 'No cap' : `${pct.toFixed(0)}%`}</Typography>
       </Box>
-      <LinearProgress variant="determinate" value={cap === null ? 0 : pct} sx={{ height: 6, borderRadius: 3, mb: 0.5 }} />
+      <LinearProgress
+        variant="determinate"
+        value={cap === null ? 0 : pct}
+        sx={{
+          height: 6,
+          borderRadius: 'var(--r-pill)',
+          bgcolor: 'var(--ring-track)',
+          mb: 0.5,
+          '& .MuiLinearProgress-bar': { borderRadius: 'inherit' }
+        }}
+      />
       <Typography variant="caption" color="text.secondary">
         {formatUsd(amountToUsd(used, decimals, price))}
         {cap !== null && ` of ${formatUsd(amountToUsd(cap, decimals, price))}`} · {formatAmount(used, decimals)}
@@ -123,18 +132,17 @@ function CapacityBar({
 
 function AddressRow({ label, address, chainId }: { label: string; address: string; chainId: number }) {
   const { copySuccessMsg, copyToClipboard } = useCopyToClipboard();
-  const theme = useTheme();
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
       <Typography variant="caption" color="text.secondary" sx={{ minWidth: 48 }}>
         {label}
       </Typography>
-      <Typography variant="caption" sx={{ fontFamily: 'monospace' }}>
+      <Typography variant="caption" sx={{ overflowWrap: 'anywhere' }}>
         {shortAddress(address, 6)}
       </Typography>
       <Tooltip title={copySuccessMsg || 'Copy address'} placement="top">
-        <IconButton size="small" onClick={() => copyToClipboard(address)} sx={{ p: 0.25 }}>
-          <ContentCopyIcon sx={{ fontSize: 14, color: theme.palette.grey[500] }} />
+        <IconButton size="small" onClick={() => copyToClipboard(address)} sx={{ p: 0.25, flexShrink: 0, color: 'text.secondary' }}>
+          <ContentCopyIcon sx={{ fontSize: 14 }} />
         </IconButton>
       </Tooltip>
       <IconButton
@@ -143,9 +151,10 @@ function AddressRow({ label, address, chainId }: { label: string; address: strin
         href={explorerAddressUrl(chainId, address)}
         target="_blank"
         rel="noopener noreferrer"
-        sx={{ p: 0.25 }}
+        aria-label="View on explorer"
+        sx={{ p: 0.25, flexShrink: 0, color: 'text.secondary' }}
       >
-        <OpenInNewIcon sx={{ fontSize: 14, color: theme.palette.grey[500] }} />
+        <OpenInNewIcon sx={{ fontSize: 14 }} />
       </IconButton>
     </Box>
   );
@@ -215,8 +224,8 @@ export default function ReservePage() {
         <Grid container alignItems="center" spacing={3}>
           <Grid size={{ xs: 12, md: 5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <TokenIcon symbol={d.symbol} size={48} />
-              <Box>
+              <TokenIcon symbol={d.symbol} size={48} sx={{ flexShrink: 0 }} />
+              <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                 <Typography variant="h2">{d.name}</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.25 }}>
                   <Typography variant="h4" component="span" color="text.secondary">

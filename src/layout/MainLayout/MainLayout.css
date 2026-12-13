@@ -1,0 +1,70 @@
+html {
+  scroll-padding-block-start: var(--app-header-h, 0px);
+}
+
+.aave-shell > div > header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1100;
+  background: var(--bg);
+}
+
+.aave-shell > div > header > nav a {
+  padding: 4px 8px;
+  border-radius: var(--r-chip);
+}
+
+.aave-shell > div > header > nav a:hover {
+  background: var(--menu-hover);
+}
+
+@media (max-width: 899px) {
+  .aave-shell > div > header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  .aave-shell > div > header > :last-child {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .aave-shell > div > header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}
+
+.MuiTableCell-root {
+  white-space: nowrap;
+}
+
+.MuiTableCell-head .MuiTableSortLabel-root,
+.MuiTableCell-head .MuiTableSortLabel-root .MuiTableSortLabel-icon {
+  color: var(--muted);
+}
+
+.MuiTableCell-head .MuiTableSortLabel-root:hover,
+.MuiTableCell-head .MuiTableSortLabel-root:hover .MuiTableSortLabel-icon {
+  color: var(--ink2);
+}
+
+.MuiTableCell-head .MuiTableSortLabel-root.Mui-active,
+.MuiTableCell-head .MuiTableSortLabel-root.Mui-active .MuiTableSortLabel-icon {
+  color: var(--ink);
+}
+
+.MuiToggleButton-root.Mui-selected,
+.MuiToggleButton-root.Mui-selected:hover {
+  color: var(--ink);
+}
+
+.MuiAlert-root.MuiAlert-colorInfo {
+  color: var(--ink2);
+  background-color: var(--surface3);
+}

@@ -1,4 +1,4 @@
-import { Link, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Link, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import type { Address } from 'viem';
 import { useReserveHolders } from 'api/hooks';
 import { explorerAddressUrl } from 'config/chains';
@@ -24,40 +24,37 @@ export default function TopHolders({
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Distribution of total supplied assets across the largest depositors.
       </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>Holder</TableCell>
-            <TableCell align="right">Share of deposits</TableCell>
-            <TableCell align="right">Deposited</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {(data ?? []).map((h) => (
-            <TableRow key={h.address}>
-              <TableCell>
-                <Link
-                  href={explorerAddressUrl(chainId, h.address)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{ fontFamily: 'monospace' }}
-                >
-                  {shortAddress(h.address)}
-                </Link>
-              </TableCell>
-              <TableCell align="right">{formatPercent(h.weight)}</TableCell>
-              <TableCell align="right">
-                <Typography variant="body2">
-                  {Number(h.amount).toLocaleString('en-US', { maximumFractionDigits: 2 })} {symbol}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {formatUsd(h.amountUsd)}
-                </Typography>
-              </TableCell>
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Holder</TableCell>
+              <TableCell align="right">Share of deposits</TableCell>
+              <TableCell align="right">Deposited</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {(data ?? []).map((h) => (
+              <TableRow key={h.address}>
+                <TableCell>
+                  <Link href={explorerAddressUrl(chainId, h.address)} target="_blank" rel="noopener noreferrer">
+                    {shortAddress(h.address)}
+                  </Link>
+                </TableCell>
+                <TableCell align="right">{formatPercent(h.weight)}</TableCell>
+                <TableCell align="right">
+                  <Typography variant="body2">
+                    {Number(h.amount).toLocaleString('en-US', { maximumFractionDigits: 2 })} {symbol}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {formatUsd(h.amountUsd)}
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Paper>
   );
 }

@@ -24,9 +24,9 @@ export default function TxStepper({ state, chainId }: { state: RunnerState; chai
             error={s.status === 'failed'}
             icon={
               s.status === 'done' ? (
-                <IconCircleCheck size={22} color="var(--mui-palette-success-main, #23d92b)" />
+                <IconCircleCheck size={22} color="var(--mui-palette-success-main, #23d92b)" style={{ stroke: 'var(--green)' }} />
               ) : s.status === 'failed' ? (
-                <IconCircleX size={22} color="var(--mui-palette-error-main, #f44336)" />
+                <IconCircleX size={22} color="var(--mui-palette-error-main, #f44336)" style={{ stroke: 'var(--red)' }} />
               ) : s.status === 'pending' ? undefined : (
                 <CircularProgress size={18} />
               )
