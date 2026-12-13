@@ -350,6 +350,34 @@ test('a malformed cancellation can be verified later from the original binding',
   assert.equal(uncertain.hash, first);
 });
 
+test('the original nonce survives a reload before the height read completes', { timeout: 6000 }, async () => {
+  for (const delayed of [false, true]) {
+    const { client } = observer(owner, { delayed });
+    const db = storage();
+    let release, started;
+    const entered = new Promise((r) => {
+      started = r;
+    });
+    const blocked = new Promise((r) => {
+      release = r;
+    });
+    client.getBlockNumber = async () => {
+      started();
+      await blocked;
+      return 99n;
+    };
+    const task = submit(new ReceiptBook(db), async () => first, hookWait(client));
+    await entered;
+    const prior = new ReceiptBook(db).latest(key);
+    release();
+    const result = await task;
+    assert.equal(prior.proof?.nonce, 7);
+    assert.equal(prior.proof?.height, '0');
+    assert.equal(result.proof.height, '99');
+    assert.equal(result.proof.fingerprint, prior.proof.fingerprint);
+  }
+});
+
 function readLookup() {
   const code = readFileSync(new URL('../src/utils/transactionLookup.ts', import.meta.url), 'utf8');
   const { outputText } = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });

@@ -50,6 +50,18 @@ function verifyOriginal(tx: Transaction, hash: Hash, binding: Lookup) {
   return { nonce: tx.nonce, fingerprint: digest };
 }
 
+async function rememberOriginal(client: Reader, tx: Transaction, hash: Hash, binding: Lookup) {
+  const evidence = verifyOriginal(tx, hash, binding);
+  if (binding.proof && binding.proof.height !== '0') return;
+  // The nonce and fingerprint are sufficient to start recovery. Save them
+  // before the height RPC, so a reload during that call cannot lose them.
+  if (!binding.proof) binding.remember({ ...evidence, height: String(tx.blockNumber ?? 0n) });
+  if (tx.blockNumber == null || binding.proof) {
+    const height = tx.blockNumber ?? (await client.getBlockNumber().catch(() => 0n));
+    if (height > 0n) binding.remember({ ...evidence, height: String(height) });
+  }
+}
+
 function verifyMined(tx: Transaction, receipt: Receipt, options: Options, owner: Address, proof: Proof) {
   if (
     (receipt.status !== 'success' && receipt.status !== 'reverted') ||
@@ -82,10 +94,7 @@ export async function recoverByNonce(client: Reader, options: Options, binding: 
   if (!proof) {
     const tx = await client.getTransaction({ hash: options.hash }).catch(() => undefined);
     if (!tx) return;
-    const evidence = verifyOriginal(tx, options.hash, binding);
-    // Zero is a safe search lower bound when the height is temporarily unavailable.
-    const height = tx.blockNumber ?? (await client.getBlockNumber().catch(() => 0n));
-    binding.remember({ ...evidence, height: String(height) });
+    await rememberOriginal(client, tx, options.hash, binding);
     return;
   }
 
@@ -127,7 +136,8 @@ export async function waitForBoundReceipt(client: Client & Reader, options: Opti
   let proof = binding.proof;
   let active = true;
   const remember = (evidence: Proof) => {
-    if (!active || proof) return;
+    if (!active || (proof && (proof.height !== '0' || proof.nonce !== evidence.nonce || proof.fingerprint !== evidence.fingerprint)))
+      return;
     proof = evidence;
     binding.remember(evidence);
   };
@@ -143,11 +153,7 @@ export async function waitForBoundReceipt(client: Client & Reader, options: Opti
     getTransaction: async ({ hash }: { hash: Hash }) => {
       const tx = await client.getTransaction({ hash });
       try {
-        const evidence = verifyOriginal(tx, options.hash, { ...binding, proof });
-        if (!proof) {
-          const height = tx.blockNumber ?? (await client.getBlockNumber().catch(() => 0n));
-          remember({ ...evidence, height: String(height) });
-        }
+        await rememberOriginal(client, tx, options.hash, { owner: binding.owner, proof, remember });
       } catch {
         conflict = true;
       }

@@ -132,3 +132,42 @@ test('a stale active native balance prevents continuation until the owner obtain
   expect(await refreshPosition(cache, receipt(1), spoke)).toBe(true);
   stop();
 });
+
+test('a remount joining during the position read cannot use a failed native balance', async () => {
+  const cache = client();
+  const started = deferred();
+  const finish = deferred();
+  let reads = 0;
+  await cache.fetchQuery({
+    queryKey: key,
+    queryFn: async () => {
+      if (++reads === 2) {
+        started.release('position');
+        return finish.promise;
+      }
+      return 'previous';
+    }
+  });
+  const balance = ['balance', { chainId: 1, address: owner }];
+  cache.setQueryData(balance, { value: 8n });
+  const tx = receipt(1);
+  const gate = refreshPosition(cache, tx, spoke);
+  await started.promise;
+  let offline = true;
+  const observer = new QueryObserver(cache, {
+    queryKey: balance,
+    queryFn: async () => {
+      if (offline) throw Error('unavailable');
+      return { value: 7n };
+    }
+  });
+  const stop = observer.subscribe(() => {});
+  const joined = refreshPosition(cache, tx, spoke);
+  await observer.refetch();
+  expect(cache.getQueryState(balance)?.status).toBe('error');
+  finish.release('after');
+  expect(await Promise.all([gate, joined])).toEqual([false, false]);
+  offline = false;
+  expect(await refreshPosition(cache, tx, spoke)).toBe(true);
+  stop();
+});

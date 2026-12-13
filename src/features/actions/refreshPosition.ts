@@ -27,17 +27,8 @@ async function readPositions(client: QueryClient, batch: Ticket[]) {
     queryKey: ['user', chainId],
     predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => owners.has(String(queryKey[3]).toLowerCase())
   };
-  const nativeReads = client
-    .getQueryCache()
-    .findAll({ ...balances, type: 'active' })
-    .map((query) => {
-      const input = query.queryKey[1] as { address?: Address; token?: Address };
-      return {
-        key: query.queryKey,
-        owner: input?.token ? undefined : input?.address?.toLowerCase(),
-        previous: query.state.dataUpdateCount
-      };
-    });
+  const cache = client.getQueryCache();
+  const before = new Map(cache.findAll(balances).map((query) => [query, query.state.dataUpdateCount]));
   const targets = batch.map(({ tx, spoke }) => {
     const key = userQueryKey(chainId, spoke, tx.owner);
     return { key, previous: client.getQueryState(key)?.dataUpdateCount ?? 0 };
@@ -72,6 +63,16 @@ async function readPositions(client: QueryClient, batch: Ticket[]) {
       result.dataUpdateCount > previous
     );
   };
+  // A form can mount and join this batch after the initial invalidation.
+  // Check the active set at the continuation point, including those late readers.
+  const nativeReads = cache.findAll({ ...balances, type: 'active' }).map((query) => {
+    const input = query.queryKey[1] as { address?: Address; token?: Address };
+    return {
+      key: query.queryKey,
+      owner: input?.token ? undefined : input?.address?.toLowerCase(),
+      previous: before.get(query) ?? 0
+    };
+  });
   return targets.map((target) => {
     const owner = target.key[3];
     return advanced(target) && nativeReads.every((entry) => entry.owner !== owner || advanced(entry));
