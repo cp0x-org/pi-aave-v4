@@ -57,7 +57,7 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
 
   return (
     <>
-      {runner.pending ? (
+      {runner.pending || runner.refreshFailed ? (
         <Button
           size="small"
           onClick={(event) => {
@@ -79,13 +79,24 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
           </span>
         </Tooltip>
       )}
+      {!runner.pending && !runner.refreshFailed && runner.transaction && (
+        <Button
+          size="small"
+          onClick={(event) => {
+            event.stopPropagation();
+            setOpen(true);
+          }}
+        >
+          Receipt
+        </Button>
+      )}
       <Dialog open={open} onClose={() => setOpen(false)} onClick={(e) => e.stopPropagation()}>
         <DialogTitle>{runner.state.summary ?? (enable ? 'Enable' : 'Disable') + ' ' + market.symbol + ' as collateral'}</DialogTitle>
         <DialogContent>
           <TxStepper state={runner.state} chainId={chainId} />
-          {runner.pending && (
+          {(runner.pending || runner.refreshFailed) && (
             <Button disabled={runner.busy} onClick={runner.check}>
-              Check transaction status
+              {runner.refreshFailed ? 'Retry position refresh' : 'Check transaction status'}
             </Button>
           )}
         </DialogContent>

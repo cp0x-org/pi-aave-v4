@@ -1,23 +1,42 @@
 import type { Address, Hash } from 'viem';
 
 export type Scope = { owner: Address; chainId: number; operation: string };
-export type Intent = Scope & { label: string; summary: string };
+export type Intent = Scope & {
+  label: string;
+  summary: string;
+  claim?: string;
+  planId?: string;
+  index?: number;
+  stepKind?: string;
+  draft?: string;
+};
 export type ReceiptStatus = 'waiting' | 'unknown' | 'confirmed' | 'reverted' | 'cancelled' | 'replaced';
 type Replacement = 'repriced' | 'cancelled' | 'replaced';
 interface Receipt {
   transactionHash: Hash;
   status: 'success' | 'reverted';
 }
-export type Wait = (options: {
-  hash: Hash;
-  onReplaced: (event: { reason: Replacement; transactionReceipt: Receipt; replacedTransaction: { hash: Hash } }) => void;
-}) => Promise<Receipt>;
+export type Proof = { nonce: number; height: string; fingerprint: Hash };
+export type Lookup = { owner: Address; proof?: Proof; remember: (proof: Proof) => void };
+export type Wait = (
+  options: {
+    hash: Hash;
+    onReplaced: (event: {
+      reason: Replacement;
+      transactionReceipt: Receipt;
+      transaction: { hash: Hash };
+      replacedTransaction: { hash: Hash };
+    }) => void;
+  },
+  binding: Lookup
+) => Promise<Receipt>;
 
 export type Tracked = Intent & {
   originalHash: Hash;
   hash: Hash;
   status: ReceiptStatus;
   replacement?: Replacement;
+  proof?: Proof;
   volatile?: boolean;
 };
 
@@ -37,6 +56,15 @@ function validRecord(value: unknown): value is Tracked {
     typeof r.operation === 'string' &&
     typeof r.label === 'string' &&
     typeof r.summary === 'string' &&
+    (r.claim === undefined || typeof r.claim === 'string') &&
+    (r.planId === undefined || (typeof r.planId === 'string' && Number.isSafeInteger(r.index))) &&
+    (r.proof === undefined ||
+      (r.proof &&
+        Number.isSafeInteger(r.proof.nonce) &&
+        r.proof.nonce >= 0 &&
+        typeof r.proof.height === 'string' &&
+        /^[0-9]{1,24}$/.test(r.proof.height) &&
+        validHash(r.proof.fingerprint))) &&
     validHash(r.hash) &&
     validHash(r.originalHash) &&
     (r.replacement === undefined || ['repriced', 'cancelled', 'replaced'].includes(r.replacement)) &&
@@ -73,8 +101,19 @@ export class ReceiptBook {
     };
   };
 
+  isSigning(key: string) {
+    return this.signing.has(key);
+  }
+
   latest(key: string) {
-    return this.rows.find((row) => operationKey(row) === key);
+    return this.rows.find((row) => operationKey(row) === key || (row.claim && operationKey({ ...row, operation: row.claim }) === key));
+  }
+
+  plan(tx: Tracked) {
+    if (!tx.planId) return [tx];
+    return this.history(operationKey(tx))
+      .filter((row) => row.planId === tx.planId)
+      .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   }
 
   history(key: string) {
@@ -97,23 +136,27 @@ export class ReceiptBook {
 
   async submit(intent: Intent, sign: () => Promise<Hash>, wait: Wait): Promise<Tracked> {
     const key = operationKey(intent);
-    if (this.signing.has(key) || unresolved(this.latest(key))) throw new Error('Transaction already pending');
-    this.signing.add(key);
+    const keys = intent.claim ? [key, operationKey({ ...intent, operation: intent.claim })] : [key];
+    if (keys.some((k) => this.signing.has(k) || unresolved(this.latest(k)))) throw new Error('Transaction already pending');
+    for (const k of keys) this.signing.add(k);
+    for (const notify of this.listeners) notify();
     try {
       const hash = await sign();
       this.save({ ...intent, hash, originalHash: hash, status: 'waiting' });
       return await this.check(key, wait);
     } finally {
-      this.signing.delete(key);
+      for (const k of keys) this.signing.delete(k);
+      for (const notify of this.listeners) notify();
     }
   }
 
   // The retry path cannot access the wallet or continue another step.
-  check(key: string, wait: Wait): Promise<Tracked> {
+  check(requestKey: string, wait: Wait): Promise<Tracked> {
+    const row = this.latest(requestKey);
+    if (!row) return Promise.reject(new Error('No transaction to check'));
+    const key = operationKey(row);
     const inflight = this.reads.get(key);
     if (inflight) return inflight;
-    const row = this.latest(key);
-    if (!row) return Promise.reject(new Error('No transaction to check'));
     if (!unresolved(row)) return Promise.resolve(row);
     const task = Promise.resolve()
       .then(() => this.observe(row, wait))
@@ -126,16 +169,30 @@ export class ReceiptBook {
     let row = initial.status === 'waiting' ? initial : this.save({ ...initial, status: 'waiting' });
     let ambiguous = false;
     try {
-      const receipt = await wait({
-        hash: row.hash,
-        onReplaced: ({ reason, transactionReceipt, replacedTransaction }) => {
-          if (replacedTransaction.hash !== row.hash || !validHash(transactionReceipt.transactionHash)) {
-            ambiguous = true;
-            return;
+      const receipt = await wait(
+        {
+          hash: row.hash,
+          onReplaced: ({ reason, transactionReceipt, transaction, replacedTransaction }) => {
+            if (
+              replacedTransaction?.hash !== row.hash ||
+              !validHash(transaction?.hash) ||
+              transaction.hash !== transactionReceipt?.transactionHash ||
+              !['repriced', 'replaced', 'cancelled'].includes(reason)
+            ) {
+              ambiguous = true;
+              return;
+            }
+            row = this.save({ ...row, hash: transactionReceipt.transactionHash, replacement: reason });
           }
-          row = this.save({ ...row, hash: transactionReceipt.transactionHash, replacement: reason });
+        },
+        {
+          owner: row.owner,
+          proof: row.proof,
+          remember: (proof) => {
+            row = this.save({ ...row, proof });
+          }
         }
-      });
+      );
       if (ambiguous || receipt.transactionHash !== row.hash || (receipt.status !== 'success' && receipt.status !== 'reverted')) {
         return this.save({ ...row, status: 'unknown' });
       }

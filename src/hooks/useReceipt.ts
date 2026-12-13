@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { usePublicClient } from 'wagmi';
+import { recoverByNonce } from 'utils/transactionLookup';
 import { operationKey, receipts, unresolved, type Scope, type Wait } from 'utils/receipts';
 
 export function useReceipt(scope: Scope | undefined) {
@@ -8,10 +9,16 @@ export function useReceipt(scope: Scope | undefined) {
   const client = usePublicClient({ chainId });
   const snapshot = useCallback(() => (key ? receipts.latest(key) : undefined), [key]);
   const transaction = useSyncExternalStore(receipts.subscribe, snapshot, () => undefined);
+  const signing = useSyncExternalStore(
+    receipts.subscribe,
+    () => receipts.isSigning(key),
+    () => false
+  );
   const wait = useCallback<Wait>(
-    async (options) => {
+    async (options, binding) => {
       if (!client || client.chain.id !== chainId) throw new Error('Original network is unavailable');
-      return client.waitForTransactionReceipt(options);
+      const recovered = await recoverByNonce(client, options, binding);
+      return recovered ?? client.waitForTransactionReceipt(options);
     },
     [client, chainId]
   );
@@ -24,5 +31,5 @@ export function useReceipt(scope: Scope | undefined) {
   }, [transaction, check]);
 
   const explorer = client?.chain.id === chainId ? client?.chain.blockExplorers?.default.url : undefined;
-  return { key, transaction, wait, check, explorer, pending: unresolved(transaction) };
+  return { key, transaction, wait, check, explorer, signing, pending: unresolved(transaction) };
 }

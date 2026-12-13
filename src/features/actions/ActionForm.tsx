@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, FormControlLabel, Switch, Typography, useTheme } from '@mui/material';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { formatUnits } from 'viem';
@@ -56,6 +56,16 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     [input, isMax, useNative].join(':')
   );
 
+  const cleared = useRef(runner.applied?.hash);
+  useEffect(() => {
+    if (!runner.applied || runner.busy || cleared.current === runner.applied.hash) return;
+    cleared.current = runner.applied.hash;
+    if (runner.applied.draft === runner.draft) {
+      setInput('');
+      setIsMax(false);
+    }
+  }, [runner.applied, runner.busy, runner.draft]);
+
   const chain = CHAINS[chainId];
   const dep = getDeployment(chainId)!;
   const display = assetDisplay(chainId, market.reserve.underlying, market.symbol);
@@ -104,8 +114,8 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   if (runner.busy) {
     cta = 'Processing…';
     disabled = true;
-  } else if (runner.pending) {
-    cta = 'Check transaction status';
+  } else if (runner.pending || runner.refreshFailed) {
+    cta = runner.refreshFailed ? 'Retry position refresh' : 'Check transaction status';
     onClick = runner.check;
   } else if (!isConnected) {
     cta = viewAddress ? 'Read-only: connect a wallet' : 'Connect wallet';

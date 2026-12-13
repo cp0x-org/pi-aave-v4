@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { createRequire } from 'node:module';
 import ts from 'typescript';
 
 const source = readFileSync(new URL('../src/utils/receipts.ts', import.meta.url), 'utf8');
@@ -112,6 +113,119 @@ for (const [reason, expected] of [
     assert.equal(row.hash, second);
     assert.equal(row.status, expected);
   });
+}
+
+test('replacement receipt must match the replacement transaction itself', async () => {
+  const book = new ReceiptBook(storage());
+  const result = await submit(
+    book,
+    async () => first,
+    async ({ onReplaced }) => {
+      const receipt = { transactionHash: '0x' + '3'.repeat(64), status: 'success' };
+      onReplaced({ reason: 'repriced', transaction: { hash: second }, replacedTransaction: { hash: first }, transactionReceipt: receipt });
+      return receipt;
+    }
+  );
+  assert.equal(result.status, 'unknown');
+  assert.equal(result.hash, first);
+});
+
+test('a signing reservation is visible before a hash and released on refusal', async () => {
+  const book = new ReceiptBook(storage());
+  let reject;
+  const working = submit(
+    book,
+    () =>
+      new Promise((_, no) => {
+        reject = no;
+      }),
+    success
+  );
+  const claimed = book.isSigning?.(key);
+  reject(new Error('declined'));
+  await assert.rejects(working);
+  assert.equal(claimed, true);
+  assert.equal(book.isSigning(key), false);
+});
+
+test('recover a mined replacement from verified sender and nonce after losing the original hash', async () => {
+  const lookup = readLookup();
+  const db = storage();
+  const book = new ReceiptBook(db);
+  const otherAddress = '0x' + 'c'.repeat(40);
+  const tx = { hash: first, nonce: 17, from: owner, to: otherAddress, input: '0xaabb', value: 23n, blockNumber: null };
+  const mined = { ...tx, hash: second, blockNumber: 109n };
+  const client = {
+    getTransaction: async () => tx,
+    getBlockNumber: async () => 100n,
+    getTransactionCount: async ({ blockNumber }) => (blockNumber < 109n ? 17 : 18),
+    getBlock: async ({ blockNumber }) => ({ number: blockNumber, hash: '0xblock', transactions: blockNumber === 109n ? [mined] : [] }),
+    getTransactionReceipt: async ({ hash }) => ({ transactionHash: hash, blockHash: '0xblock', status: 'success' })
+  };
+  const wait = async (options, binding) => {
+    const receipt = await lookup(client, options, binding);
+    return receipt ?? offline();
+  };
+  const initial = await submit(book, async () => first, wait);
+  assert.equal(initial.status, 'unknown');
+  assert.equal(initial.proof.nonce, 17);
+  assert.equal(JSON.stringify(initial).includes('0xaabb'), false);
+  client.getTransaction = offline;
+  client.getBlockNumber = async () => 128n;
+  const result = await new ReceiptBook(db).check(key, wait);
+  assert.equal(result.status, 'confirmed');
+  assert.equal(result.hash, second);
+  assert.equal(result.originalHash, first);
+});
+
+test('an appended collateral step and direct collateral switch share a signing lock and receipt', async () => {
+  const data = storage();
+  const book = new ReceiptBook(data);
+  const collateral = { ...intent, operation: 'collateral:1' };
+  const claim = operationKey(collateral);
+  const withClaim = { ...intent, claim: collateral.operation, planId: 'one', index: 1, stepKind: 'collateral' };
+  await submit(book, async () => first, success);
+  let release;
+  const waitForApproval = new Promise((r) => {
+    release = r;
+  });
+  const primary = book.submit(withClaim, () => waitForApproval, offline);
+  const reserved = book.isSigning(claim);
+  release(second);
+  await primary;
+  assert.equal(reserved, true);
+  const restored = new ReceiptBook(data);
+  assert.equal(restored.latest(claim).hash, second);
+  await assert.rejects(restored.submit(collateral, async () => first, success));
+  let reads = 0;
+  const replay = async (args) => {
+    reads++;
+    return success(args);
+  };
+  await Promise.all([restored.check(key, replay), restored.check(claim, replay)]);
+  assert.equal(reads, 1);
+  assert.equal(restored.latest(key).status, 'confirmed');
+});
+
+test('a reloaded plan restores the ordered steps for this run only', async () => {
+  const data = storage();
+  const book = new ReceiptBook(data);
+  await submit(book, async () => '0x' + 'c'.repeat(64), success);
+  await book.submit({ ...intent, planId: 'one', index: 0, stepKind: 'approve' }, async () => first, success);
+  await book.submit({ ...intent, planId: 'one', index: 1, stepKind: 'action' }, async () => second, offline);
+  const restored = new ReceiptBook(data);
+  assert.deepEqual(
+    restored.plan(restored.latest(key)).map((x) => x.hash),
+    [first, second]
+  );
+});
+
+function readLookup() {
+  const code = readFileSync(new URL('../src/utils/transactionLookup.ts', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
+  const exports = {};
+  new Function('exports', 'require', outputText)(exports, createRequire(import.meta.url));
+  return exports.recoverByNonce;
 }
 
 test('an unrelated or inconclusive receipt does not certify success', async () => {

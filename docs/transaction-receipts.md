@@ -15,6 +15,12 @@ settles an operation. An RPC error does not prove a revert.
 | Reload | Same browser tab | Restore by chain, account and action scope. Never reconstruct a wallet request from storage. A manual check can only read a receipt. |
 | Storage unavailable | Browser rejects a storage operation | Keep the in-memory record and indicate that reload recovery is unavailable. |
 
+Once the original transaction is readable, retain its sender nonce, observed
+block and a fingerprint of recipient, value and input. After an outage, look
+up the block that consumed the nonce and check the sender, hash, receipt and
+block again. No verified nonce means no automatic attribution of a different
+hash. Continue checking the original hash or report the observation as unknown.
+
 Offline checks cover rejection before a hash, a synchronous double click, a
 timeout, reload, owner and network changes, late confirmation, cancellation,
 replacement and a reverted receipt. No account credentials or live writes.
