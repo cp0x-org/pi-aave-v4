@@ -20,6 +20,9 @@ Retain its nonce, observed block and a fingerprint of recipient, value and input
 up the block that consumed the nonce and check the sender, hash, receipt and
 block again. No verified nonce means no automatic attribution of a different
 hash. Continue checking the original hash or report the observation as unknown.
+A replacement must match the mined receipt, including its status and block.
+Keep the original binding when a provider returns a contradictory or incomplete
+receipt, so a subsequent check can verify the same nonce.
 
 Offline checks cover rejection before a hash, a synchronous double click, a
 timeout, reload, owner and network changes, late confirmation, cancellation,

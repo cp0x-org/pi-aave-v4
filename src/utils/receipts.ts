@@ -170,12 +170,14 @@ export class ReceiptBook {
   private async observe(initial: Tracked, wait: Wait) {
     let row = initial.status === 'waiting' ? initial : this.save({ ...initial, status: 'waiting' });
     let ambiguous = false;
+    let candidate: { hash: Hash; replacement: Replacement; status: Receipt['status'] } | undefined;
     try {
       const receipt = await wait(
         {
           hash: row.hash,
           onReplaced: ({ reason, transactionReceipt, transaction, replacedTransaction }) => {
             if (
+              candidate ||
               replacedTransaction?.hash !== row.hash ||
               !validHash(transaction?.hash) ||
               transaction.hash !== transactionReceipt?.transactionHash ||
@@ -184,7 +186,9 @@ export class ReceiptBook {
               ambiguous = true;
               return;
             }
-            row = this.save({ ...row, hash: transactionReceipt.transactionHash, replacement: reason });
+            // Keep the original proof bound to the original hash until both
+            // observer results agree and the replacement has a final status.
+            candidate = { hash: transactionReceipt.transactionHash, replacement: reason, status: transactionReceipt.status };
           }
         },
         {
@@ -195,9 +199,15 @@ export class ReceiptBook {
           }
         }
       );
-      if (ambiguous || receipt.transactionHash !== row.hash || (receipt.status !== 'success' && receipt.status !== 'reverted')) {
+      if (
+        ambiguous ||
+        receipt.transactionHash !== (candidate?.hash ?? row.hash) ||
+        (candidate && candidate.status !== receipt.status) ||
+        (receipt.status !== 'success' && receipt.status !== 'reverted')
+      ) {
         return this.save({ ...row, status: 'unknown' });
       }
+      if (candidate) row = { ...row, hash: candidate.hash, replacement: candidate.replacement };
       const status =
         row.replacement === 'cancelled' || row.replacement === 'replaced'
           ? row.replacement

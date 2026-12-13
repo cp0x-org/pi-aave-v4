@@ -27,6 +27,17 @@ async function readPositions(client: QueryClient, batch: Ticket[]) {
     queryKey: ['user', chainId],
     predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => owners.has(String(queryKey[3]).toLowerCase())
   };
+  const nativeReads = client
+    .getQueryCache()
+    .findAll({ ...balances, type: 'active' })
+    .map((query) => {
+      const input = query.queryKey[1] as { address?: Address; token?: Address };
+      return {
+        key: query.queryKey,
+        owner: input?.token ? undefined : input?.address?.toLowerCase(),
+        previous: query.state.dataUpdateCount
+      };
+    });
   const targets = batch.map(({ tx, spoke }) => {
     const key = userQueryKey(chainId, spoke, tx.owner);
     return { key, previous: client.getQueryState(key)?.dataUpdateCount ?? 0 };
@@ -50,16 +61,20 @@ async function readPositions(client: QueryClient, batch: Ticket[]) {
     },
     { cancelRefetch: false }
   );
-  return targets.map(({ key, previous }) => {
+  const advanced = ({ key, previous }: { key: readonly unknown[]; previous: number }) => {
     const result = client.getQueryState(key);
     return (
       !!result &&
       result.status === 'success' &&
       result.fetchStatus === 'idle' &&
       !result.isInvalidated &&
-      result.data !== undefined &&
+      result.data != null &&
       result.dataUpdateCount > previous
     );
+  };
+  return targets.map((target) => {
+    const owner = target.key[3];
+    return advanced(target) && nativeReads.every((entry) => entry.owner !== owner || advanced(entry));
   });
 }
 

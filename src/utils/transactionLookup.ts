@@ -52,6 +52,7 @@ function verifyOriginal(tx: Transaction, hash: Hash, binding: Lookup) {
 
 function verifyMined(tx: Transaction, receipt: Receipt, options: Options, owner: Address, proof: Proof) {
   if (
+    (receipt.status !== 'success' && receipt.status !== 'reverted') ||
     !sameSender(receipt, owner) ||
     !sameSender(tx, owner) ||
     tx.nonce !== proof.nonce ||
@@ -143,7 +144,10 @@ export async function waitForBoundReceipt(client: Client & Reader, options: Opti
       const tx = await client.getTransaction({ hash });
       try {
         const evidence = verifyOriginal(tx, options.hash, { ...binding, proof });
-        remember({ ...evidence, height: String(tx.blockNumber ?? 0n) });
+        if (!proof) {
+          const height = tx.blockNumber ?? (await client.getBlockNumber().catch(() => 0n));
+          remember({ ...evidence, height: String(height) });
+        }
       } catch {
         conflict = true;
       }
@@ -162,7 +166,7 @@ export async function waitForBoundReceipt(client: Client & Reader, options: Opti
       }
     });
     if (conflict || !sameSender(receipt, binding.owner)) throw Error('Receipt does not match submitting account');
-    if (receipt.transactionHash === options.hash) return receipt;
+    if (!replacement && receipt.transactionHash === options.hash) return receipt;
     if (!proof || !replacement) throw Error('Replacement evidence unavailable');
     return verifyMined(replacement, receipt, options, binding.owner, proof);
   } finally {

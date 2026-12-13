@@ -293,6 +293,7 @@ test('a delayed original that becomes visible inside viem is saved before an out
   assert.equal(result.status, 'unknown');
   const restored = new ReceiptBook(db);
   assert.equal(restored.latest(key).proof?.nonce, 7);
+  assert.equal(restored.latest(key).proof.height, '99');
   client.getTransaction = offline;
   client.getTransactionCount = async ({ blockNumber }) => (blockNumber < 99n ? 7 : 8);
   client.getTransactionReceipt = async ({ hash }) => ({
@@ -319,6 +320,34 @@ test('classify a matched sender and nonce by destination, input and value', { ti
     assert.equal(result.status, status);
     assert.equal(result.hash, second);
   }
+});
+
+test('an original hash in a replacement receipt is a conflict, never a confirmation', { timeout: 6000 }, async () => {
+  const { client, mined } = observer(owner);
+  Object.assign(mined, { value: 0n, input: '0x' });
+  const read = client.getTransactionReceipt;
+  client.getTransactionReceipt = async (args) => ({ ...(await read(args)), transactionHash: first });
+  const result = await submit(new ReceiptBook(storage()), async () => first, hookWait(client));
+  assert.equal(result.status, 'unknown');
+  assert.equal(result.hash, first);
+});
+
+test('a malformed cancellation can be verified later from the original binding', { timeout: 6000 }, async () => {
+  const { client, mined } = observer(owner);
+  Object.assign(mined, { value: 0n, input: '0x' });
+  const db = storage();
+  const read = client.getTransactionReceipt;
+  client.getTransactionReceipt = async (args) => ({ ...(await read(args)), status: undefined });
+  const uncertain = await submit(new ReceiptBook(db), async () => first, hookWait(client));
+  assert.equal(uncertain.status, 'unknown');
+  const restored = new ReceiptBook(db);
+  client.getTransaction = offline;
+  client.getTransactionReceipt = read;
+  client.getTransactionCount = async ({ blockNumber }) => (blockNumber < 99n ? 7 : 8);
+  const result = await restored.check(key, hookWait(client));
+  assert.equal(result.status, 'cancelled');
+  assert.equal(result.hash, second);
+  assert.equal(uncertain.hash, first);
 });
 
 function readLookup() {

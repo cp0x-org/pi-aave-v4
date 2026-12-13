@@ -110,3 +110,25 @@ test('no acceptance of a disabled, absent or failed position, followed by explic
   expect(await refreshPosition(cache, receipt(3), spoke)).toBe(false);
   stop();
 });
+
+test('a stale active native balance prevents continuation until the owner obtains a new read', async () => {
+  const cache = client();
+  await cache.fetchQuery({ queryKey: key, queryFn: async () => 'fresh' });
+  const balance = ['balance', { chainId: 1, address: owner.toUpperCase() }];
+  let fail = false;
+  const observer = new QueryObserver(cache, {
+    queryKey: balance,
+    queryFn: async () => {
+      if (fail) throw Error('balance unavailable');
+      return { value: 10n };
+    }
+  });
+  const stop = observer.subscribe(() => {});
+  await observer.refetch();
+  fail = true;
+  expect(await refreshPosition(cache, receipt(1), spoke)).toBe(false);
+  expect(cache.getQueryState(balance)?.status).toBe('error');
+  fail = false;
+  expect(await refreshPosition(cache, receipt(1), spoke)).toBe(true);
+  stop();
+});
