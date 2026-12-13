@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { usePublicClient } from 'wagmi';
-import { recoverByNonce } from 'utils/transactionLookup';
+import { waitForBoundReceipt } from 'utils/transactionLookup';
 import { operationKey, receipts, unresolved, type Scope, type Wait } from 'utils/receipts';
 
 export function useReceipt(scope: Scope | undefined) {
@@ -17,8 +17,7 @@ export function useReceipt(scope: Scope | undefined) {
   const wait = useCallback<Wait>(
     async (options, binding) => {
       if (!client || client.chain.id !== chainId) throw new Error('Original network is unavailable');
-      const recovered = await recoverByNonce(client, options, binding);
-      return recovered ?? client.waitForTransactionReceipt(options);
+      return waitForBoundReceipt(client, options, binding);
     },
     [client, chainId]
   );

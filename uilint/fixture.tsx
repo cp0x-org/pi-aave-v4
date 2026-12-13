@@ -28,11 +28,12 @@ createRoot(document.querySelector('main')!).render(
                 { step: { label: 'Approve ' + market.symbol }, status: 'done', hash: original },
                 {
                   step: { label: 'Supply ' + market.symbol },
-                  status: index % 2 ? 'unknown' : 'replaced',
+                  status: index % 3 === 0 ? 'done' : index % 2 ? 'unknown' : 'replaced',
                   originalHash: original,
                   hash,
                   volatile: true
-                }
+                },
+                ...(index % 3 === 0 ? [{ step: { label: 'Enable as collateral' }, status: 'skipped' as const }] : [])
               ]
             }}
           />

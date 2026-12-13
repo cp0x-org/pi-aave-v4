@@ -25,7 +25,8 @@ interface Props {
 export default function CollateralSwitch({ chainId, entry, market, userReserve, user, size = 'small' }: Props) {
   const { address, chainId: walletChainId, isConnected } = useAccount();
   const runner = useTxRunner(chainId, user, market.spoke, 'collateral:' + market.reserve.reserveId);
-  const [open, setOpen] = useState(false);
+  const [dialog, setDialog] = useState<'progress' | 'receipt'>();
+  const visible = dialog === 'receipt' ? runner.receiptState : runner.state;
   const canCollateral = market.dynamic.collateralFactor > 0n;
   const owner = isConnected && address?.toLowerCase() === user.toLowerCase() && walletChainId === chainId;
   const enable = !userReserve.usingAsCollateral;
@@ -50,9 +51,9 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
       enable,
       nativeTokenGateway: getDeployment(chainId)!.nativeTokenGateway
     });
-    setOpen(true);
+    setDialog('progress');
     const outcome = await runner.run(plan);
-    if (outcome === 'done') setOpen(false);
+    if (outcome === 'done') setDialog(undefined);
   };
 
   return (
@@ -62,7 +63,7 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
           size="small"
           onClick={(event) => {
             event.stopPropagation();
-            setOpen(true);
+            setDialog('receipt');
           }}
         >
           View transaction
@@ -84,16 +85,16 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
           size="small"
           onClick={(event) => {
             event.stopPropagation();
-            setOpen(true);
+            setDialog('receipt');
           }}
         >
           Receipt
         </Button>
       )}
-      <Dialog open={open} onClose={() => setOpen(false)} onClick={(e) => e.stopPropagation()}>
-        <DialogTitle>{runner.state.summary ?? (enable ? 'Enable' : 'Disable') + ' ' + market.symbol + ' as collateral'}</DialogTitle>
+      <Dialog open={!!dialog} onClose={() => setDialog(undefined)} onClick={(e) => e.stopPropagation()}>
+        <DialogTitle>{visible.summary ?? (enable ? 'Enable' : 'Disable') + ' ' + market.symbol + ' as collateral'}</DialogTitle>
         <DialogContent>
-          <TxStepper state={runner.state} chainId={chainId} />
+          <TxStepper state={visible} chainId={chainId} />
           {(runner.pending || runner.refreshFailed) && (
             <Button disabled={runner.busy} onClick={runner.check}>
               {runner.refreshFailed ? 'Retry position refresh' : 'Check transaction status'}

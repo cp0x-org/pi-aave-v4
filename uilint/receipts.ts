@@ -14,6 +14,8 @@ export default defineScenario('receipts', async (runtime) => {
     const failures = [];
     const sections = [...document.querySelectorAll('section')];
     if (!sections.length || !document.body.textContent?.includes('Confirmation unavailable')) failures.push('incomplete fixture');
+    if (!document.body.textContent?.includes('No submission recorded')) failures.push('missing interrupted step');
+    if (document.querySelector('section [role="progressbar"]')) failures.push('settled steps have a progress spinner');
     if (document.documentElement.scrollWidth > window.innerWidth) failures.push('horizontal overflow');
     for (const card of sections) {
       if (!card.querySelector('[data-receipt-summary]')?.textContent?.includes('Supply ')) failures.push('missing operation summary');

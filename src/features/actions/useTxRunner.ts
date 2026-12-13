@@ -6,11 +6,19 @@ import { describeError, type TxPlan, type TxStep } from 'protocol/writes';
 import { dispatchError, dispatchInfo, dispatchSuccess } from 'utils/snackbar';
 import { receipts, unresolved, type Tracked } from 'utils/receipts';
 import { useReceipt } from 'hooks/useReceipt';
-import { userQueryKey } from 'hooks/useUserPositions';
+import { refreshPosition, requiresPosition } from './refreshPosition';
 
-const refreshes = new WeakMap<Tracked, Promise<boolean>>();
-
-export type StepStatus = 'pending' | 'simulating' | 'signing' | 'mining' | 'done' | 'failed' | 'unknown' | 'cancelled' | 'replaced';
+export type StepStatus =
+  | 'pending'
+  | 'simulating'
+  | 'signing'
+  | 'mining'
+  | 'done'
+  | 'failed'
+  | 'unknown'
+  | 'cancelled'
+  | 'replaced'
+  | 'skipped';
 export type RunOutcome = 'done' | 'pending' | 'failed' | 'interrupted';
 
 export interface StepState {
@@ -52,9 +60,15 @@ function receiptStep(tx: Tracked): StepState {
 }
 
 function restored(tx: Tracked): RunnerState {
+  const steps = receipts.plan(tx).map(receiptStep);
+  if (tx.status === 'confirmed') {
+    for (const label of tx.remainingLabels ?? []) {
+      steps.push({ step: { label }, status: 'skipped' });
+    }
+  }
   return {
     summary: tx.summary,
-    steps: receipts.plan(tx).map(receiptStep),
+    steps,
     running: tx.status === 'waiting',
     failed: tx.status === 'reverted',
     finished: !unresolved(tx)
@@ -87,38 +101,18 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
 
   const refresh = useCallback(
     async (tx: Tracked) => {
-      if (!spoke || tx.status !== 'confirmed') return true;
-      const scopeAtStart = active.current;
-      const positions = userQueryKey(tx.chainId, spoke, tx.owner);
-      let task = refreshes.get(tx);
-      if (!task) {
-        task = (async () => {
-          const options = { throwOnError: true };
-          try {
-            await queryClient.invalidateQueries({ queryKey: ['markets', tx.chainId, spoke.toLowerCase()] }, options);
-            await queryClient.invalidateQueries({ queryKey: ['balance', { chainId: tx.chainId }] }, options);
-            await queryClient.invalidateQueries({ queryKey: positions, exact: true, refetchType: 'all' }, options);
-            const observed = queryClient.getQueryState(positions);
-            return (
-              observed?.status === 'success' && observed.fetchStatus === 'idle' && !observed.isInvalidated && observed.data !== undefined
-            );
-          } catch {
-            return false;
-          }
-        })();
-        refreshes.set(tx, task);
-        void task.finally(() => refreshes.delete(tx));
-      }
-      setRefreshing(tx);
-      const ok = await task;
-      if (active.current?.key === scopeAtStart?.key) setRefreshed({ tx, ok });
-      setRefreshing((t) => (t === tx ? undefined : t));
+      if (!spoke || !requiresPosition(tx)) return true;
+      const selected = () => active.current?.key === key && receipts.latest(key) === tx;
+      if (selected()) setRefreshing(tx);
+      const ok = await refreshPosition(queryClient, tx, spoke);
+      if (selected()) setRefreshed({ tx, ok });
+      setRefreshing((current) => (current === tx ? undefined : current));
       return ok;
     },
-    [queryClient, spoke]
+    [queryClient, spoke, key]
   );
 
-  const needsRefresh = transaction?.status === 'confirmed' && refreshed?.tx !== transaction;
+  const needsRefresh = requiresPosition(transaction) && refreshed?.tx !== transaction;
   const refreshFailed = !!transaction && refreshed?.tx === transaction && !refreshed.ok;
   useEffect(() => {
     if (transaction && needsRefresh && refreshing !== transaction) void refresh(transaction);
@@ -130,8 +124,14 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
       await refresh(transaction);
       return;
     }
-    if (transaction.status === 'unknown') await checkReceipt();
+    if (transaction.status === 'unknown') await refresh(await checkReceipt());
   };
+
+  // On a restored page, a pending read can finish after the route unmounts.
+  // Join the existing observation and refresh the original cache regardless.
+  useEffect(() => {
+    if (transaction?.status === 'waiting') void checkReceipt().then(refresh);
+  }, [transaction, checkReceipt, refresh]);
 
   const run = async (plan: TxPlan): Promise<RunOutcome> => {
     if (!walletClient || !publicClient || !scope || !owner || walletClient.account?.address.toLowerCase() !== owner.toLowerCase()) {
@@ -188,6 +188,7 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
               planId,
               index: i,
               stepKind: step.kind,
+              remainingLabels: plan.steps.slice(i + 1).map((next) => next.label),
               draft,
               claim: step.kind === 'collateral' ? spoke!.toLowerCase() + ':collateral:' + operation.split(':').at(-1) : undefined
             },
@@ -245,13 +246,19 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
       setLocal(undefined);
     }
   };
-  const current = local?.context === context ? local.value : undefined;
-  const observed = transaction && dismissed !== transaction ? restored(transaction) : idle;
+  const submittedThenFailed =
+    !!transaction &&
+    local?.context.key === key &&
+    local.value.failed &&
+    local.value.steps.some((step) => step.hash === transaction.hash && step.status === 'done');
+  const current = local?.context === context || submittedThenFailed ? local?.value : undefined;
+  const receiptState = transaction ? restored(transaction) : idle;
+  const observed = dismissed === transaction ? idle : receiptState;
   const state =
     transaction && (pending || refreshFailed || (current?.failed && !current.steps.some((s) => s.hash) && local?.prior !== transaction))
       ? observed
       : (current ?? observed);
   const applied = transaction && receipts.plan(transaction).find((row) => row.stepKind === 'action' && row.status === 'confirmed');
   const busy = !!(state.running || signing || needsRefresh || (transaction && refreshing === transaction));
-  return { state, run, reset, check, pending, busy, refreshFailed, applied, transaction, draft };
+  return { state, receiptState, run, reset, check, pending, busy, refreshFailed, applied, transaction, draft };
 }

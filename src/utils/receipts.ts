@@ -9,6 +9,7 @@ export type Intent = Scope & {
   index?: number;
   stepKind?: string;
   draft?: string;
+  remainingLabels?: string[];
 };
 export type ReceiptStatus = 'waiting' | 'unknown' | 'confirmed' | 'reverted' | 'cancelled' | 'replaced';
 type Replacement = 'repriced' | 'cancelled' | 'replaced';
@@ -58,6 +59,7 @@ function validRecord(value: unknown): value is Tracked {
     typeof r.summary === 'string' &&
     (r.claim === undefined || typeof r.claim === 'string') &&
     (r.planId === undefined || (typeof r.planId === 'string' && Number.isSafeInteger(r.index))) &&
+    (r.remainingLabels === undefined || (Array.isArray(r.remainingLabels) && r.remainingLabels.every((s) => typeof s === 'string'))) &&
     (r.proof === undefined ||
       (r.proof &&
         Number.isSafeInteger(r.proof.nonce) &&

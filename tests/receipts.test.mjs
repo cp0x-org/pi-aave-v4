@@ -154,13 +154,19 @@ test('recover a mined replacement from verified sender and nonce after losing th
   const book = new ReceiptBook(db);
   const otherAddress = '0x' + 'c'.repeat(40);
   const tx = { hash: first, nonce: 17, from: owner, to: otherAddress, input: '0xaabb', value: 23n, blockNumber: null };
-  const mined = { ...tx, hash: second, blockNumber: 109n };
+  const mined = { ...tx, hash: second, blockNumber: 109n, blockHash: '0xblock' };
   const client = {
     getTransaction: async () => tx,
     getBlockNumber: async () => 100n,
     getTransactionCount: async ({ blockNumber }) => (blockNumber < 109n ? 17 : 18),
     getBlock: async ({ blockNumber }) => ({ number: blockNumber, hash: '0xblock', transactions: blockNumber === 109n ? [mined] : [] }),
-    getTransactionReceipt: async ({ hash }) => ({ transactionHash: hash, blockHash: '0xblock', status: 'success' })
+    getTransactionReceipt: async ({ hash }) => ({
+      transactionHash: hash,
+      blockHash: '0xblock',
+      blockNumber: 109n,
+      from: owner,
+      status: 'success'
+    })
   };
   const wait = async (options, binding) => {
     const receipt = await lookup(client, options, binding);
@@ -218,6 +224,101 @@ test('a reloaded plan restores the ordered steps for this run only', async () =>
     restored.plan(restored.latest(key)).map((x) => x.hash),
     [first, second]
   );
+});
+
+// Run the actual hook's Wait adapter through viem's receipt observer. No provider or wallet.
+function hookWait(client) {
+  const require = createRequire(import.meta.url);
+  const load = (file, deps) => {
+    const code = readFileSync(new URL('../src/' + file + '.ts', import.meta.url), 'utf8');
+    const { outputText } = ts.transpileModule(code, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+    });
+    const exports = {};
+    new Function('exports', 'require', outputText)(exports, (name) => deps[name] ?? require(name));
+    return exports;
+  };
+  const lookup = load('utils/transactionLookup', {});
+  return load('hooks/useReceipt', {
+    wagmi: { usePublicClient: () => client },
+    react: { useCallback: (f) => f, useEffect() {}, useSyncExternalStore: () => undefined },
+    'utils/receipts': { receipts: {}, operationKey, unresolved },
+    'utils/transactionLookup': lookup
+  }).useReceipt(intent).wait;
+}
+
+function observer(sender, { delayed = false, failAfterRead = false } = {}) {
+  const { TransactionReceiptNotFoundError, TransactionNotFoundError } = createRequire(import.meta.url)('viem');
+  const { waitForTransactionReceipt } = createRequire(import.meta.url)('viem/actions');
+  const blockHash = '0x' + 'f'.repeat(64);
+  const tx = { hash: first, nonce: 7, from: sender, to: owner, input: '0x1234', value: 1n, blockNumber: null };
+  const mined = { ...tx, hash: second, blockNumber: 99n, blockHash };
+  let reads = 0;
+  const client = {
+    uid: 'receipt-' + sender + String(delayed) + String(failAfterRead),
+    chain: { id: 1 },
+    getBlockNumber: async () => 99n,
+    getBlock: async () => ({ number: 99n, hash: blockHash, transactions: [mined] }),
+    getTransaction: async () => {
+      if (++reads === 1 && delayed) throw new TransactionNotFoundError({ hash: first });
+      return tx;
+    },
+    getTransactionReceipt: async ({ hash }) => {
+      if (failAfterRead && reads >= 2) throw Error('lost RPC after propagation');
+      if (hash === first) throw new TransactionReceiptNotFoundError({ hash });
+      return { from: sender, blockNumber: 99n, transactionHash: hash, blockHash, status: 'success' };
+    },
+    watchBlockNumber: ({ onBlockNumber }) => {
+      queueMicrotask(() => onBlockNumber(99n));
+      return () => {};
+    },
+    waitForTransactionReceipt: (params) => waitForTransactionReceipt(client, { ...params, timeout: 3000 })
+  };
+  return { client, mined };
+}
+
+test('an unrelated sender cannot release the original lock through the viem fallback', { timeout: 6000 }, async () => {
+  const db = storage();
+  const { client } = observer('0x' + 'b'.repeat(40));
+  const result = await submit(new ReceiptBook(db), async () => first, hookWait(client));
+  assert.equal(result.status, 'unknown');
+  assert.equal(result.hash, first);
+  assert.equal(new ReceiptBook(db).latest(key).proof, undefined);
+});
+
+test('a delayed original that becomes visible inside viem is saved before an outage', { timeout: 6000 }, async () => {
+  const db = storage();
+  const { client } = observer(owner, { delayed: true, failAfterRead: true });
+  const result = await submit(new ReceiptBook(db), async () => first, hookWait(client));
+  assert.equal(result.status, 'unknown');
+  const restored = new ReceiptBook(db);
+  assert.equal(restored.latest(key).proof?.nonce, 7);
+  client.getTransaction = offline;
+  client.getTransactionCount = async ({ blockNumber }) => (blockNumber < 99n ? 7 : 8);
+  client.getTransactionReceipt = async ({ hash }) => ({
+    transactionHash: hash,
+    blockNumber: 99n,
+    blockHash: '0x' + 'f'.repeat(64),
+    status: 'success',
+    from: owner
+  });
+  const final = await restored.check(key, hookWait(client));
+  assert.equal(final.status, 'confirmed');
+  assert.equal(final.hash, second);
+});
+
+test('classify a matched sender and nonce by destination, input and value', { timeout: 6000 }, async () => {
+  for (const [changes, status] of [
+    [{}, 'confirmed'],
+    [{ value: 2n }, 'replaced'],
+    [{ input: '0x', value: 0n }, 'cancelled']
+  ]) {
+    const { client, mined } = observer(owner);
+    Object.assign(mined, changes);
+    const result = await submit(new ReceiptBook(storage()), async () => first, hookWait(client));
+    assert.equal(result.status, status);
+    assert.equal(result.hash, second);
+  }
 });
 
 function readLookup() {

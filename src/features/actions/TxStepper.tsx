@@ -12,6 +12,7 @@ const STATUS_TEXT: Record<string, string> = {
   unknown: 'Confirmation unavailable. Check this transaction before proceeding.',
   replaced: 'Replaced by a different transaction',
   cancelled: 'Transaction cancelled',
+  skipped: 'No submission recorded. Review your updated position before continuing.',
   failed: 'Failed'
 };
 
@@ -36,7 +37,7 @@ export default function TxStepper({ state, chainId }: { state: RunnerState; chai
                   <IconCircleCheck size={22} color="var(--mui-palette-success-main, #23d92b)" />
                 ) : s.status === 'failed' ? (
                   <IconCircleX size={22} color="var(--mui-palette-error-main, #f44336)" />
-                ) : ['pending', 'unknown', 'replaced', 'cancelled'].includes(s.status) ? undefined : (
+                ) : ['pending', 'unknown', 'replaced', 'cancelled', 'skipped'].includes(s.status) ? undefined : (
                   <CircularProgress size={18} />
                 )
               }
