@@ -133,6 +133,50 @@ test('a stale active native balance prevents continuation until the owner obtain
   stop();
 });
 
+test.each([true, false])('await late native reads and propagate their outcome (success %s)', async (success) => {
+  const cache = client();
+  const afterStart = deferred();
+  const finishPosition = deferred();
+  const finishBalance = deferred();
+  let reads = 0;
+  await cache.fetchQuery({
+    queryKey: key,
+    queryFn: async () => {
+      if (++reads === 1) return 'previous';
+      afterStart.release('started');
+      return finishPosition.promise;
+    }
+  });
+  const balance = ['balance', { chainId: 1, address: owner }];
+  cache.setQueryData(balance, { value: 1n });
+  const tx = receipt(2);
+  const first = refreshPosition(cache, tx, spoke);
+  await afterStart.promise;
+  const observer = new QueryObserver(cache, {
+    queryKey: balance,
+    queryFn: async () => {
+      await finishBalance.promise;
+      if (!success) throw Error('failed late refresh');
+      return { value: 2n };
+    }
+  });
+  const stop = observer.subscribe(() => {});
+  const second = refreshPosition(cache, tx, spoke);
+  finishPosition.release('fresh');
+  let ended = false;
+  const outcome = Promise.all([first, second]).then((values) => {
+    ended = true;
+    return values;
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const premature = ended;
+  finishBalance.release('completed');
+  const result = await outcome;
+  stop();
+  expect(premature).toBe(false);
+  expect(result).toEqual([success, success]);
+});
+
 test('a remount joining during the position read cannot use a failed native balance', async () => {
   const cache = client();
   const started = deferred();

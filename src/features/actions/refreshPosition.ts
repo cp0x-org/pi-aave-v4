@@ -65,14 +65,29 @@ async function readPositions(client: QueryClient, batch: Ticket[]) {
   };
   // A form can mount and join this batch after the initial invalidation.
   // Check the active set at the continuation point, including those late readers.
-  const nativeReads = cache.findAll({ ...balances, type: 'active' }).map((query) => {
-    const input = query.queryKey[1] as { address?: Address; token?: Address };
-    return {
-      key: query.queryKey,
-      owner: input?.token ? undefined : input?.address?.toLowerCase(),
-      previous: before.get(query) ?? 0
-    };
-  });
+  const activeBalances = () =>
+    cache.findAll({ ...balances, type: 'active' }).map((query) => {
+      const input = query.queryKey[1] as { address?: Address; token?: Address };
+      return {
+        key: query.queryKey,
+        owner: input?.token ? undefined : input?.address?.toLowerCase(),
+        previous: before.get(query) ?? 0,
+        fetching: query.state.fetchStatus === 'fetching'
+      };
+    });
+  let nativeReads = activeBalances();
+  while (nativeReads.some((entry) => entry.fetching && entry.owner && owners.has(entry.owner))) {
+    // A paused query can keep a pending promise until reconnect. Listen for
+    // settlement, pause and observer removal instead of forcing a new fetch.
+    await new Promise<void>((resolve) => {
+      const unsubscribe = cache.subscribe(({ query }) => {
+        if (query.queryKey[0] !== 'balance') return;
+        unsubscribe();
+        resolve();
+      });
+    });
+    nativeReads = activeBalances();
+  }
   return targets.map((target) => {
     const owner = target.key[3];
     return advanced(target) && nativeReads.every((entry) => entry.owner !== owner || advanced(entry));
