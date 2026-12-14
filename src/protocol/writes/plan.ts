@@ -49,6 +49,9 @@ export interface TxPlan {
   summary: string;
 }
 
+/** Tokens that refuse to change a non-zero allowance to another non-zero value (Ethereum USDT). */
+const RESET_ALLOWANCE_FIRST: Record<number, readonly string[]> = { 1: ['0xdac17f958d2ee523a2206206994597c13d831ec7'] };
+
 /** Repay-max approval buffer: debt keeps accruing between approve and repay (+0.1%, min 1 unit). */
 export const repayApprovalAmount = (debt: bigint) => debt + debt / 1000n + 1n;
 
@@ -72,6 +75,14 @@ export function buildTxPlan(input: ActionInput): TxPlan {
   };
   const ensureAllowance = (needed: bigint) => {
     if (allowance < needed) {
+      if (allowance > 0n && RESET_ALLOWANCE_FIRST[market.chainId]?.includes(market.reserve.underlying.toLowerCase())) {
+        steps.push({
+          kind: 'approve',
+          label: `Reset ${market.symbol} approval`,
+          description: 'This token refuses to change a non-zero allowance; it is set to zero first.',
+          request: approveTx(market.reserve.underlying, spoke, 0n)
+        });
+      }
       steps.push({
         kind: 'approve',
         label: `Approve ${market.symbol}`,

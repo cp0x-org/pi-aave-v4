@@ -5,7 +5,7 @@ import { formatUnits } from 'viem';
 import { useAccount, useBalance, useSwitchChain } from 'wagmi';
 import { CustomInput } from 'components/CustomInput';
 import { TokenIcon } from 'components/TokenIcon';
-import { CHAINS, getChainInfo, type SupportedChainId } from 'config/chains';
+import { CHAINS, getChainInfo, type ChainInfo, type SupportedChainId } from 'config/chains';
 import { assetDisplay } from 'config/names';
 import { getDeployment, type SpokeConfig } from 'config/deployments';
 import type { SpokeUserData } from 'hooks/useUserPositions';
@@ -17,7 +17,7 @@ import { amountToUsd, WAD } from 'protocol/math/units';
 import { buildTxPlan, type ActionKind } from 'protocol/writes';
 import { formatAmount, formatUsd } from 'utils/format';
 import { parseAmount, sanitizeAmountInput } from 'utils/amount';
-import { actionLimit } from './limits';
+import { actionLimit, maxLeavesInterest, sendsWholePosition } from './limits';
 import TxStepper from './TxStepper';
 import { useTxRunner } from './useTxRunner';
 
@@ -47,6 +47,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   const { openConnectModal } = useConnectModal();
   const [input, setInput] = useState('');
   const [isMax, setIsMax] = useState(false);
+  const [maxWhole, setMaxWhole] = useState(false);
   const [useNative, setUseNative] = useState(true);
   const runner = useTxRunner(chainId, viewAddress, spoke.address);
 
@@ -59,9 +60,13 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
 
   const userReserve = entry?.positions.reserves.find((r) => r.reserveId === market.reserve.reserveId);
   const account = useMemo(() => (entry ? computeAccount(accountInputs(entry.markets, entry.positions)) : undefined), [entry]);
-  const limit = actionLimit({ kind, market, userReserve, account, useNative, nativeBalance });
+  const gasToken = (CHAINS[chainId] as ChainInfo).gasToken;
+  const gasTokenReserve = gasToken && gasToken.address.toLowerCase() === market.reserve.underlying.toLowerCase() ? gasToken.reserve : 0n;
+  const limit = actionLimit({ kind, market, userReserve, account, useNative, isWrappedNative, gasTokenReserve, nativeBalance });
   const decimals = market.reserve.decimals;
   const amount = parseAmount(input, decimals);
+  const whole = sendsWholePosition(kind, isMax && maxWhole, limit, amount);
+  const effectiveAmount = whole ? limit.max : amount;
   const symbol = isWrappedNative ? (useNative ? chain.nativeSymbol : market.symbol) : display.symbol;
 
   useEffect(() => {
@@ -71,9 +76,14 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, market.spoke, market.reserve.reserveId]);
 
+  useEffect(() => {
+    setInput('');
+    setIsMax(false);
+  }, [viewAddress, chainId, useNative]);
+
   const pending = useMemo<SimAction | undefined>(
-    () => (amount && amount > 0n ? { type: kind, reserveId: market.reserve.reserveId, amount } : undefined),
-    [amount, kind, market.reserve.reserveId]
+    () => (effectiveAmount && effectiveAmount > 0n ? { type: kind, reserveId: market.reserve.reserveId, amount: effectiveAmount } : undefined),
+    [effectiveAmount, kind, market.reserve.reserveId]
   );
   useEffect(() => {
     onPendingChange?.(pending);
@@ -87,6 +97,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     const v = (limit.max * BigInt(pct)) / 100n;
     setInput(formatUnits(v, decimals));
     setIsMax(pct === 100);
+    setMaxWhole(pct === 100 && limit.wholeOnMax);
   };
   const onInput = (raw: string) => {
     setInput(sanitizeAmountInput(raw));
@@ -111,7 +122,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   } else if (!amount || amount <= 0n) {
     cta = 'Enter an amount';
     disabled = true;
-  } else if (amount > limit.max) {
+  } else if (effectiveAmount! > limit.max) {
     cta = kind === 'supply' || kind === 'repay' ? `Insufficient ${symbol} balance` : `Exceeds ${limit.label.toLowerCase()}`;
     disabled = true;
   } else if (hfBlocked) {
@@ -125,8 +136,8 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
       kind,
       market,
       user: viewAddress!,
-      amount,
-      max: isMax && (kind === 'withdraw' || kind === 'repay'),
+      amount: effectiveAmount!,
+      max: whole,
       useNative: isWrappedNative && useNative,
       nativeTokenGateway: dep.nativeTokenGateway,
       userReserve,
@@ -241,6 +252,11 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         {kind === 'withdraw' && userReserve?.usingAsCollateral && account && account.totalDebtValueRay > 0n && (
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
             Max keeps the health factor above 1.01 since this asset backs your debt.
+          </Typography>
+        )}
+        {maxLeavesInterest(kind, isMax, limit, amount) && (
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+            Your wallet covers the debt but not the interest that accrues until the transaction is mined: a tiny remainder may stay.
           </Typography>
         )}
         {kind === 'borrow' && account && (
