@@ -1,21 +1,37 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePublicClient, useWalletClient } from 'wagmi';
+import { useAccount, usePublicClient, useWalletClient } from 'wagmi';
 import type { Address, Hash } from 'viem';
 import { describeError, type TxPlan, type TxStep } from 'protocol/writes';
 import { dispatchError, dispatchInfo, dispatchSuccess } from 'utils/snackbar';
+import { receipts, unresolved, type Tracked } from 'utils/receipts';
+import { useReceipt } from 'hooks/useReceipt';
+import { refreshPosition, requiresPosition } from './refreshPosition';
 
-export type StepStatus = 'pending' | 'simulating' | 'signing' | 'mining' | 'done' | 'failed';
+export type StepStatus =
+  | 'pending'
+  | 'simulating'
+  | 'signing'
+  | 'mining'
+  | 'done'
+  | 'failed'
+  | 'unknown'
+  | 'cancelled'
+  | 'replaced'
+  | 'skipped';
+export type RunOutcome = 'done' | 'pending' | 'failed' | 'interrupted';
 
 export interface StepState {
-  step: TxStep;
+  step: Pick<TxStep, 'label' | 'description'>;
   status: StepStatus;
   hash?: Hash;
+  originalHash?: Hash;
+  volatile?: boolean;
   error?: string;
 }
 
 export interface RunnerState {
-  plan?: TxPlan;
+  summary?: string;
   steps: StepState[];
   running: boolean;
   finished: boolean;
@@ -24,74 +40,225 @@ export interface RunnerState {
 
 const idle: RunnerState = { steps: [], running: false, finished: false, failed: false };
 
-/** Executes a TxPlan step by step with the connected wallet: simulate → sign → wait for receipt. */
-export function useTxRunner(chainId: number, user: Address | undefined, spoke: Address | undefined) {
+function receiptStep(tx: Tracked): StepState {
+  const status = {
+    confirmed: 'done',
+    reverted: 'failed',
+    cancelled: 'cancelled',
+    replaced: 'replaced',
+    waiting: 'mining',
+    unknown: 'unknown'
+  } as const;
+  return {
+    step: { label: tx.label },
+    status: status[tx.status],
+    hash: tx.hash,
+    originalHash: tx.originalHash,
+    volatile: tx.volatile,
+    error: tx.status === 'reverted' ? 'Transaction reverted on-chain' : undefined
+  };
+}
+
+function restored(tx: Tracked): RunnerState {
+  const steps = receipts.plan(tx).map(receiptStep);
+  if (tx.status === 'confirmed') {
+    for (const label of tx.remainingLabels ?? []) {
+      steps.push({ step: { label }, status: 'skipped' });
+    }
+  }
+  return {
+    summary: tx.summary,
+    steps,
+    running: tx.status === 'waiting',
+    failed: tx.status === 'reverted',
+    finished: !unresolved(tx)
+  };
+}
+
+/** Only an uninterrupted, explicitly initiated run may request the next signature. */
+export function useTxRunner(chainId: number, user: Address | undefined, spoke: Address | undefined, operation: string, draft = '') {
   const { data: walletClient } = useWalletClient({ chainId });
   const publicClient = usePublicClient({ chainId });
+  const { address, chainId: walletChainId } = useAccount();
   const queryClient = useQueryClient();
-  const [state, setState] = useState<RunnerState>(idle);
+  const owner = user && address?.toLowerCase() === user.toLowerCase() ? user : undefined;
+  const scope = owner && spoke ? { owner, chainId, operation: spoke.toLowerCase() + ':' + operation } : undefined;
+  const { transaction, key, pending, signing, check: checkReceipt, wait } = useReceipt(scope);
+  // A → B → A is a new draft even when all displayed fields match again.
+  const context = useMemo(() => ({ key, draft, walletChainId }), [key, draft, walletChainId]);
+  const active = useRef<typeof context | null>(null);
+  const inFlight = useRef<typeof context | null>(null);
+  const [local, setLocal] = useState<{ context: typeof context; prior?: Tracked; value: RunnerState }>();
+  const [dismissed, setDismissed] = useState<Tracked>();
+  const [refreshed, setRefreshed] = useState<{ tx: Tracked; ok: boolean }>();
+  const [refreshing, setRefreshing] = useState<Tracked>();
+  useLayoutEffect(() => {
+    active.current = context;
+    return () => {
+      active.current = null;
+    };
+  }, [context]);
 
-  const invalidate = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ['markets', chainId] });
-    queryClient.invalidateQueries({ queryKey: ['user', chainId] });
-  }, [queryClient, chainId]);
-
-  const run = useCallback(
-    async (plan: TxPlan): Promise<boolean> => {
-      if (!walletClient || !publicClient || !user) {
-        dispatchError('Connect a wallet to send transactions');
-        return false;
-      }
-      if (walletClient.chain?.id !== chainId) {
-        dispatchError('Wallet is on a different network');
-        return false;
-      }
-      const steps: StepState[] = plan.steps.map((step) => ({ step, status: 'pending' }));
-      setState({ plan, steps, running: true, finished: false, failed: false });
-      const update = (i: number, patch: Partial<StepState>) =>
-        setState((s) => ({ ...s, steps: s.steps.map((st, j) => (j === i ? { ...st, ...patch } : st)) }));
-
-      for (let i = 0; i < plan.steps.length; i++) {
-        const { request } = plan.steps[i];
-        try {
-          update(i, { status: 'simulating' });
-          // dry-run (surfaces decoded contract errors before the wallet prompt) and gas estimate.
-          // Hub interest accrual depends on block.timestamp, so a tx mined in a later block can need more
-          // gas than the estimate taken on the pending state: add a 30% buffer.
-          const estimated = await publicClient.estimateGas({ account: user, to: request.to, data: request.data, value: request.value });
-          update(i, { status: 'signing' });
-          const hash = await walletClient.sendTransaction({
-            account: user,
-            to: request.to,
-            data: request.data,
-            value: request.value,
-            gas: (estimated * 130n) / 100n,
-            chain: walletClient.chain
-          });
-          update(i, { status: 'mining', hash });
-          dispatchInfo(`${plan.steps[i].label}: transaction sent`);
-          const receipt = await publicClient.waitForTransactionReceipt({ hash });
-          if (receipt.status !== 'success') throw new Error('Transaction reverted on-chain');
-          update(i, { status: 'done' });
-          invalidate();
-        } catch (e) {
-          const friendly = describeError(e);
-          update(i, { status: 'failed', error: friendly.title });
-          setState((s) => ({ ...s, running: false, finished: true, failed: true }));
-          if (friendly.rejected) dispatchInfo(friendly.title);
-          else dispatchError(`${plan.steps[i].label} failed: ${friendly.title}`);
-          return false;
-        }
-      }
-      setState((s) => ({ ...s, running: false, finished: true, failed: false }));
-      dispatchSuccess(`${plan.summary}: done`);
-      invalidate();
-      return true;
+  const refresh = useCallback(
+    async (tx: Tracked) => {
+      if (!spoke || !requiresPosition(tx)) return true;
+      const selected = () => active.current?.key === key && receipts.latest(key) === tx;
+      if (selected()) setRefreshing(tx);
+      const ok = await refreshPosition(queryClient, tx, spoke);
+      if (selected()) setRefreshed({ tx, ok });
+      setRefreshing((current) => (current === tx ? undefined : current));
+      return ok;
     },
-    [walletClient, publicClient, user, chainId, invalidate]
+    [queryClient, spoke, key]
   );
 
-  const reset = useCallback(() => setState(idle), []);
-  void spoke;
-  return { state, run, reset, canSend: !!walletClient && walletClient.chain?.id === chainId };
+  const needsRefresh = requiresPosition(transaction) && refreshed?.tx !== transaction;
+  const refreshFailed = !!transaction && refreshed?.tx === transaction && !refreshed.ok;
+  useEffect(() => {
+    if (transaction && needsRefresh && refreshing !== transaction) void refresh(transaction);
+  }, [transaction, refresh, needsRefresh, refreshing]);
+
+  const check = async () => {
+    if (!transaction) return;
+    if (refreshFailed) {
+      await refresh(transaction);
+      return;
+    }
+    if (transaction.status === 'unknown') await refresh(await checkReceipt());
+  };
+
+  // On a restored page, a pending read can finish after the route unmounts.
+  // Join the existing observation and refresh the original cache regardless.
+  useEffect(() => {
+    if (transaction?.status === 'waiting') void checkReceipt().then(refresh);
+  }, [transaction, checkReceipt, refresh]);
+
+  const run = async (plan: TxPlan): Promise<RunOutcome> => {
+    if (!walletClient || !publicClient || !scope || !owner || walletClient.account?.address.toLowerCase() !== owner.toLowerCase()) {
+      dispatchError('Connect the owning wallet to send transactions');
+      return 'failed';
+    }
+    if (walletClient.chain?.id !== chainId || walletChainId !== chainId) {
+      dispatchError('Wallet is on a different network');
+      return 'failed';
+    }
+    if (
+      active.current !== context ||
+      inFlight.current?.key === key ||
+      receipts.isSigning(key) ||
+      unresolved(receipts.latest(key)) ||
+      needsRefresh ||
+      refreshFailed ||
+      (transaction && refreshing === transaction)
+    )
+      return 'interrupted';
+    const planId = crypto.randomUUID();
+    inFlight.current = context;
+    const steps: StepState[] = plan.steps.map((step) => ({ step, status: 'pending' }));
+    const show = (running: boolean, failed = false) => {
+      if (active.current === context)
+        setLocal({
+          context,
+          prior: transaction,
+          value: {
+            summary: plan.summary,
+            steps: [...steps],
+            running,
+            failed,
+            finished: !running
+          }
+        });
+    };
+    try {
+      for (const [i, step] of plan.steps.entries()) {
+        if (active.current !== context) return 'interrupted';
+        const { request } = step;
+        try {
+          steps[i] = { step, status: 'simulating' };
+          show(true);
+          const estimated = await publicClient.estimateGas({ account: owner, to: request.to, data: request.data, value: request.value });
+          if (active.current !== context) return 'interrupted';
+          steps[i] = { step, status: 'signing' };
+          show(true);
+          const tx = await receipts.submit(
+            {
+              ...scope,
+              label: step.label,
+              summary: plan.summary,
+              planId,
+              index: i,
+              stepKind: step.kind,
+              remainingLabels: plan.steps.slice(i + 1).map((next) => next.label),
+              draft,
+              claim: step.kind === 'collateral' ? spoke!.toLowerCase() + ':collateral:' + operation.split(':').at(-1) : undefined
+            },
+            () =>
+              walletClient.sendTransaction({
+                account: owner,
+                to: request.to,
+                data: request.data,
+                value: request.value,
+                gas: (estimated * 130n) / 100n,
+                chain: walletClient.chain
+              }),
+            (options, binding) => {
+              steps[i] = { step, status: 'mining', hash: options.hash, volatile: receipts.latest(key)?.volatile };
+              show(true);
+              return wait(options, binding);
+            }
+          );
+          steps[i] = receiptStep(tx);
+          if (unresolved(tx)) {
+            if (active.current === context) setLocal(undefined);
+            return 'pending';
+          }
+          if (!(await refresh(tx))) {
+            if (active.current === context) setLocal(undefined);
+            return 'interrupted';
+          }
+          if (active.current !== context) return 'interrupted';
+          if (tx.status !== 'confirmed') {
+            show(false, tx.status === 'reverted');
+            return 'failed';
+          }
+          show(true);
+        } catch (error) {
+          if (active.current !== context) return 'interrupted';
+          const friendly = describeError(error);
+          steps[i] = { step, status: 'failed', error: friendly.title };
+          show(false, true);
+          if (friendly.rejected) dispatchInfo(friendly.title);
+          else dispatchError(step.label + ' failed: ' + friendly.title);
+          return 'failed';
+        }
+      }
+      show(false);
+      dispatchSuccess(plan.summary + ': done');
+      return 'done';
+    } finally {
+      if (inFlight.current === context) inFlight.current = null;
+    }
+  };
+
+  const reset = () => {
+    if (!pending && !inFlight.current) {
+      setDismissed(transaction);
+      setLocal(undefined);
+    }
+  };
+  const submittedThenFailed =
+    !!transaction &&
+    local?.context.key === key &&
+    local.value.failed &&
+    local.value.steps.some((step) => step.hash === transaction.hash && step.status === 'done');
+  const current = local?.context === context || submittedThenFailed ? local?.value : undefined;
+  const receiptState = transaction ? restored(transaction) : idle;
+  const observed = dismissed === transaction ? idle : receiptState;
+  const state =
+    transaction && (pending || refreshFailed || (current?.failed && !current.steps.some((s) => s.hash) && local?.prior !== transaction))
+      ? observed
+      : (current ?? observed);
+  const applied = transaction && receipts.plan(transaction).find((row) => row.stepKind === 'action' && row.status === 'confirmed');
+  const busy = !!(state.running || signing || needsRefresh || (transaction && refreshing === transaction));
+  return { state, receiptState, run, reset, check, pending, busy, refreshFailed, applied, transaction, draft };
 }

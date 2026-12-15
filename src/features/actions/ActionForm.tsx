@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, FormControlLabel, Switch, Typography, useTheme } from '@mui/material';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { formatUnits } from 'viem';
 import { useAccount, useBalance, useSwitchChain } from 'wagmi';
 import { CustomInput } from 'components/CustomInput';
 import { TokenIcon } from 'components/TokenIcon';
-import { CHAINS, getChainInfo, type SupportedChainId } from 'config/chains';
+import { CHAINS, getChainInfo, type ChainInfo, type SupportedChainId } from 'config/chains';
 import { assetDisplay } from 'config/names';
 import { getDeployment, type SpokeConfig } from 'config/deployments';
 import type { SpokeUserData } from 'hooks/useUserPositions';
@@ -17,7 +17,7 @@ import { amountToUsd, WAD } from 'protocol/math/units';
 import { buildTxPlan, type ActionKind } from 'protocol/writes';
 import { formatAmount, formatUsd } from 'utils/format';
 import { parseAmount, sanitizeAmountInput } from 'utils/amount';
-import { actionLimit } from './limits';
+import { actionLimit, maxLeavesInterest, sendsWholePosition } from './limits';
 import TxStepper from './TxStepper';
 import { useTxRunner } from './useTxRunner';
 
@@ -47,8 +47,25 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   const { openConnectModal } = useConnectModal();
   const [input, setInput] = useState('');
   const [isMax, setIsMax] = useState(false);
+  const [maxWhole, setMaxWhole] = useState(false);
   const [useNative, setUseNative] = useState(true);
-  const runner = useTxRunner(chainId, viewAddress, spoke.address);
+  const runner = useTxRunner(
+    chainId,
+    viewAddress,
+    spoke.address,
+    kind + ':' + market.reserve.reserveId,
+    [input, isMax, useNative].join(':')
+  );
+
+  const cleared = useRef(runner.applied?.hash);
+  useEffect(() => {
+    if (!runner.applied || runner.busy || cleared.current === runner.applied.hash) return;
+    cleared.current = runner.applied.hash;
+    if (runner.applied.draft === runner.draft) {
+      setInput('');
+      setIsMax(false);
+    }
+  }, [runner.applied, runner.busy, runner.draft]);
 
   const chain = CHAINS[chainId];
   const dep = getDeployment(chainId)!;
@@ -59,21 +76,28 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
 
   const userReserve = entry?.positions.reserves.find((r) => r.reserveId === market.reserve.reserveId);
   const account = useMemo(() => (entry ? computeAccount(accountInputs(entry.markets, entry.positions)) : undefined), [entry]);
-  const limit = actionLimit({ kind, market, userReserve, account, useNative, nativeBalance });
+  const gasToken = (CHAINS[chainId] as ChainInfo).gasToken;
+  const gasTokenReserve = gasToken && gasToken.address.toLowerCase() === market.reserve.underlying.toLowerCase() ? gasToken.reserve : 0n;
+  const limit = actionLimit({ kind, market, userReserve, account, useNative, isWrappedNative, gasTokenReserve, nativeBalance });
   const decimals = market.reserve.decimals;
   const amount = parseAmount(input, decimals);
+  const whole = sendsWholePosition(kind, isMax && maxWhole, limit, amount);
+  const effectiveAmount = whole ? limit.max : amount;
   const symbol = isWrappedNative ? (useNative ? chain.nativeSymbol : market.symbol) : display.symbol;
 
   useEffect(() => {
     setInput('');
     setIsMax(false);
-    runner.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, market.spoke, market.reserve.reserveId]);
+  }, [kind, chainId, viewAddress, market.spoke, market.reserve.reserveId]);
+
+  useEffect(() => {
+    setInput('');
+    setIsMax(false);
+  }, [viewAddress, chainId, useNative]);
 
   const pending = useMemo<SimAction | undefined>(
-    () => (amount && amount > 0n ? { type: kind, reserveId: market.reserve.reserveId, amount } : undefined),
-    [amount, kind, market.reserve.reserveId]
+    () => (effectiveAmount && effectiveAmount > 0n ? { type: kind, reserveId: market.reserve.reserveId, amount: effectiveAmount } : undefined),
+    [effectiveAmount, kind, market.reserve.reserveId]
   );
   useEffect(() => {
     onPendingChange?.(pending);
@@ -87,6 +111,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     const v = (limit.max * BigInt(pct)) / 100n;
     setInput(formatUnits(v, decimals));
     setIsMax(pct === 100);
+    setMaxWhole(pct === 100 && limit.wholeOnMax);
   };
   const onInput = (raw: string) => {
     setInput(sanitizeAmountInput(raw));
@@ -97,7 +122,13 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   let cta = TITLES[kind].cta;
   let disabled = false;
   let onClick: () => void = () => {};
-  if (!isConnected) {
+  if (runner.busy) {
+    cta = 'Processing…';
+    disabled = true;
+  } else if (runner.pending || runner.refreshFailed) {
+    cta = runner.refreshFailed ? 'Retry position refresh' : 'Check transaction status';
+    onClick = runner.check;
+  } else if (!isConnected) {
     cta = viewAddress ? 'Read-only: connect a wallet' : 'Connect wallet';
     onClick = () => openConnectModal?.();
     disabled = !openConnectModal;
@@ -111,22 +142,19 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   } else if (!amount || amount <= 0n) {
     cta = 'Enter an amount';
     disabled = true;
-  } else if (amount > limit.max) {
+  } else if (effectiveAmount! > limit.max) {
     cta = kind === 'supply' || kind === 'repay' ? `Insufficient ${symbol} balance` : `Exceeds ${limit.label.toLowerCase()}`;
     disabled = true;
   } else if (hfBlocked) {
     cta = 'Health factor would drop below 1';
-    disabled = true;
-  } else if (runner.state.running) {
-    cta = 'Processing…';
     disabled = true;
   } else {
     const plan = buildTxPlan({
       kind,
       market,
       user: viewAddress!,
-      amount,
-      max: isMax && (kind === 'withdraw' || kind === 'repay'),
+      amount: effectiveAmount!,
+      max: whole,
       useNative: isWrappedNative && useNative,
       nativeTokenGateway: dep.nativeTokenGateway,
       userReserve,
@@ -140,8 +168,9 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     });
     cta = plan.steps.length > 1 ? `${plan.steps[0].label} → ${TITLES[kind].cta}` : TITLES[kind].cta;
     onClick = async () => {
-      const ok = await runner.run(plan);
-      if (ok) {
+      const summary = TITLES[kind].cta + ' ' + formatUnits(amount, decimals) + ' ' + symbol + (isMax ? ' (Max)' : '');
+      const outcome = await runner.run({ ...plan, summary });
+      if (outcome === 'done') {
         setInput('');
         setIsMax(false);
       }
@@ -246,6 +275,11 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
             Max keeps the health factor above 1.01 since this asset backs your debt.
           </Typography>
         )}
+        {maxLeavesInterest(kind, isMax, limit, amount) && (
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+            Your wallet covers the debt but not the interest that accrues until the transaction is mined: a tiny remainder may stay.
+          </Typography>
+        )}
         {kind === 'borrow' && account && (
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
             Limited by your borrowing power (HF ≥ 1.01), hub liquidity and the market borrow cap.
@@ -265,7 +299,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         >
           {cta}
         </Button>
-        {(runner.state.running || runner.state.finished) && <TxStepper state={runner.state} chainId={chainId} />}
+        <TxStepper state={runner.state} chainId={chainId} />
       </Box>
     </Box>
   );

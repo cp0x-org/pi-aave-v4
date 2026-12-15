@@ -11,6 +11,8 @@ export interface ChainInfo {
   /** wrapped native token of the chain; undefined when the chain has no NativeTokenGateway deployment (e.g. Arc, gas in USDC) */
   wrappedNative?: Address;
   wrappedNativeSymbol?: string;
+  /** ERC-20 interface of the chain's gas balance (Arc USDC): spending it spends gas money too; reserve in its units */
+  gasToken?: { address: Address; reserve: bigint };
 }
 
 export const CHAINS = {
@@ -52,7 +54,8 @@ export const CHAINS = {
     // so third-party public endpoints go first
     rpcs: ['https://arc-rpc.publicnode.com', 'https://arc.drpc.org', 'https://arc.gateway.tenderly.co', 'https://rpc.mainnet.arc.io'],
     explorer: 'https://www.arcexplorer.org',
-    nativeSymbol: 'USDC'
+    nativeSymbol: 'USDC',
+    gasToken: { address: '0x3600000000000000000000000000000000000000', reserve: 100_000n }
   }
 } as const satisfies Record<number, ChainInfo>;
 
