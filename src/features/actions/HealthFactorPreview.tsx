@@ -1,4 +1,4 @@
-import { Alert, Box, Stack, Typography, useTheme } from '@mui/material';
+import { Alert, Box, Stack, Typography } from '@mui/material';
 import { ArrowRightAlt } from '@mui/icons-material';
 import HealthFactor from 'components/HealthFactor';
 import type { AccountDerived } from 'protocol/math/account';
@@ -14,7 +14,6 @@ export const HF_WARNING = (WAD * 11n) / 10n;
 
 /** before → after summary of the account for a pending action; flags dangerous outcomes. */
 export default function HealthFactorPreview({ before, after }: Props) {
-  const theme = useTheme();
   const changed = !!after;
   const row = (label: string, b: React.ReactNode, a?: React.ReactNode) => (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 0.75 }}>
@@ -22,12 +21,12 @@ export default function HealthFactorPreview({ before, after }: Props) {
         {label}
       </Typography>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography component="span" variant="body2" sx={{ color: changed ? theme.palette.grey[500] : 'inherit' }}>
+        <Typography component="span" variant="body2" sx={{ color: changed ? 'text.secondary' : 'inherit' }}>
           {b}
         </Typography>
         {changed && (
           <>
-            <ArrowRightAlt style={{ color: theme.palette.grey[500] }} fontSize="small" />
+            <ArrowRightAlt sx={{ color: 'text.secondary' }} fontSize="small" />
             <Typography component="span" variant="body2" fontWeight={600}>
               {a}
             </Typography>

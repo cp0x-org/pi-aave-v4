@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Box, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { TokenIcon } from 'components/TokenIcon';
 import { assetDisplay } from 'config/names';
 import type { SpokeMarket } from 'protocol/types';
@@ -24,40 +24,42 @@ function AssetTable({ title, description, markets, valueHeader, value, action }:
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         {description}
       </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>Asset</TableCell>
-            <TableCell align="right">{valueHeader}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {markets.map((m) => {
-            const d = assetDisplay(m.chainId, m.reserve.underlying, m.symbol);
-            return (
-              <TableRow
-                key={m.reserve.reserveId.toString()}
-                hover
-                sx={{ cursor: 'pointer' }}
-                onClick={() => navigate(`/market/${m.chainId}/${m.spoke}/${m.reserve.reserveId}?action=${action}`)}
-              >
-                <TableCell>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <TokenIcon symbol={d.symbol} size={26} />
-                    <Box>
-                      <Typography variant="body2">{d.name}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {d.symbol}
-                      </Typography>
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Asset</TableCell>
+              <TableCell align="right">{valueHeader}</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {markets.map((m) => {
+              const d = assetDisplay(m.chainId, m.reserve.underlying, m.symbol);
+              return (
+                <TableRow
+                  key={m.reserve.reserveId.toString()}
+                  hover
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => navigate(`/market/${m.chainId}/${m.spoke}/${m.reserve.reserveId}?action=${action}`)}
+                >
+                  <TableCell>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <TokenIcon symbol={d.symbol} size={26} />
+                      <Box>
+                        <Typography variant="body2">{d.name}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {d.symbol}
+                        </Typography>
+                      </Box>
                     </Box>
-                  </Box>
-                </TableCell>
-                <TableCell align="right">{value(m)}</TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+                  </TableCell>
+                  <TableCell align="right">{value(m)}</TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Paper>
   );
 }

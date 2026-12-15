@@ -1,31 +1,21 @@
 import { styled } from '@mui/material/styles';
 import { TextField } from '@mui/material';
 
-export const CustomInput = styled(TextField)(() => ({
+export const CustomInput = styled(TextField)({
   '& .MuiInputBase-root': {
-    background: 'none',
-    border: 'none',
-    boxShadow: 'none',
-    fontSize: '2.5rem',
-    caretColor: 'text.main'
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    border: 'none'
-  },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    border: 'none'
+    backgroundColor: 'transparent',
+    boxShadow: 'none'
   },
   '& .MuiInputBase-input': {
-    background: 'none',
     MozAppearance: 'textfield',
-    caretWidth: '3px', // толще курсор
     '&::-webkit-outer-spin-button, &::-webkit-inner-spin-button': {
       WebkitAppearance: 'none',
       margin: 0
     }
   },
   '& .MuiInputBase-input::placeholder': {
-    fontSize: '2.5rem',
-    opacity: 0.5
+    color: 'var(--dim)',
+    fontWeight: 400,
+    opacity: 1
   }
-}));
+});

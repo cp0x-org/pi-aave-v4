@@ -36,7 +36,11 @@ export default function MarketFilters({ chain, onChainChange, filters, onChange,
           options={hubOptions}
           value={filters.hubs}
           onChange={(_, hubs) => onChange({ ...filters, hubs })}
-          renderTags={(value, getTagProps) => value.map((o, i) => <Chip label={o} {...getTagProps({ index: i })} key={o} size="small" />)}
+          renderTags={(value, getTagProps) =>
+            value.map((o, i) => (
+              <Chip label={<span style={{ textTransform: 'none' }}>{o}</span>} {...getTagProps({ index: i })} key={o} size="small" />
+            ))
+          }
           renderInput={(params) => <TextField {...params} label="Hub" placeholder="All hubs" />}
         />
       </Grid>
@@ -47,7 +51,11 @@ export default function MarketFilters({ chain, onChainChange, filters, onChange,
           options={spokeOptions}
           value={filters.spokes}
           onChange={(_, spokes) => onChange({ ...filters, spokes })}
-          renderTags={(value, getTagProps) => value.map((o, i) => <Chip label={o} {...getTagProps({ index: i })} key={o} size="small" />)}
+          renderTags={(value, getTagProps) =>
+            value.map((o, i) => (
+              <Chip label={<span style={{ textTransform: 'none' }}>{o}</span>} {...getTagProps({ index: i })} key={o} size="small" />
+            ))
+          }
           renderInput={(params) => <TextField {...params} label="Market" placeholder="All markets" />}
         />
       </Grid>

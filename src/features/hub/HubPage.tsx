@@ -13,6 +13,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   ToggleButton,
@@ -44,7 +45,7 @@ const WINDOWS: { key: TimeWindow; label: string }[] = [
 
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <Stack spacing={0.25}>
+    <Stack spacing={0.25} sx={{ overflowWrap: 'anywhere' }}>
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
@@ -181,32 +182,34 @@ function HubActivity({ chainId, hub }: { chainId: number; hub: `0x${string}` }) 
       <Typography variant="h4" sx={{ mb: 2 }}>
         Hub activity
       </Typography>
-      <Table size="small">
-        <TableBody>
-          {data.map((a, i) => (
-            <TableRow key={i}>
-              <TableCell>
-                <Typography variant="body2">
-                  {LABEL[a.type] ?? a.type} {a.symbol}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {a.spokeName} · {a.user ? shortAddress(a.user) : ''}
-                </Typography>
-              </TableCell>
-              <TableCell align="right">
-                {a.amount && (
+      <TableContainer>
+        <Table size="small">
+          <TableBody>
+            {data.map((a, i) => (
+              <TableRow key={i}>
+                <TableCell>
                   <Typography variant="body2">
-                    {Number(a.amount).toLocaleString('en-US', { maximumFractionDigits: 4 })} {a.symbol}
+                    {LABEL[a.type] ?? a.type} {a.symbol}
                   </Typography>
-                )}
-                <Link href={explorerTxUrl(a.chainId || chainId, a.txHash)} target="_blank" rel="noopener noreferrer" variant="caption">
-                  {new Date(a.timestamp).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                </Link>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+                  <Typography variant="caption" color="text.secondary">
+                    {a.spokeName} · {a.user ? shortAddress(a.user) : ''}
+                  </Typography>
+                </TableCell>
+                <TableCell align="right">
+                  {a.amount && (
+                    <Typography variant="body2">
+                      {Number(a.amount).toLocaleString('en-US', { maximumFractionDigits: 4 })} {a.symbol}
+                    </Typography>
+                  )}
+                  <Link href={explorerTxUrl(a.chainId || chainId, a.txHash)} target="_blank" rel="noopener noreferrer" variant="caption">
+                    {new Date(a.timestamp).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  </Link>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Paper>
   );
 }
@@ -289,21 +292,39 @@ export default function HubPage() {
       <Paper sx={{ p: '20px 24px', mb: 3 }}>
         <Grid container alignItems="center" spacing={3}>
           <Grid size={{ xs: 12, md: 4 }}>
-            <Typography variant="h2">{hubCfg.name}</Typography>
+            <Typography variant="h2" sx={{ overflowWrap: 'anywhere' }}>
+              {hubCfg.name}
+            </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
               <Typography variant="body2" color="text.secondary">
                 Hub on
               </Typography>
               <ChainIcon chainId={chainId} size={18} showName />
             </Box>
-            <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+            <Typography variant="caption" color="text.secondary">
               <Link href={explorerAddressUrl(chainId, hubCfg.address)} target="_blank" rel="noopener noreferrer" color="inherit">
                 {shortAddress(hubCfg.address, 6)}
               </Link>
             </Typography>
-            <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mt: 1.5 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 0.5,
+                flexWrap: 'wrap',
+                mt: 1.5,
+                '& .MuiChip-label': { whiteSpace: 'normal', overflowWrap: 'anywhere' }
+              }}
+            >
               {markets.map((m) => (
-                <Chip key={m} size="small" label={`${m} market`} />
+                <Chip
+                  key={m}
+                  size="small"
+                  label={
+                    <>
+                      <span style={{ textTransform: 'none' }}>{m}</span> market
+                    </>
+                  }
+                />
               ))}
             </Box>
           </Grid>
@@ -351,112 +372,116 @@ export default function HubPage() {
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               Hub assets you can deposit; APY shown for the best market of the hub.
             </Typography>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Asset</TableCell>
-                  <TableCell align="right">APY</TableCell>
-                  <TableCell align="right">Total deposits</TableCell>
-                  <TableCell align="right">Liquidity</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {assets
-                  .filter((a) => a.bestDeposit)
-                  .map((a) => (
-                    <TableRow
-                      key={a.assetId.toString()}
-                      hover
-                      sx={{ cursor: 'pointer' }}
-                      onClick={() =>
-                        navigate(`/market/${chainId}/${a.bestDeposit!.spoke}/${a.bestDeposit!.reserve.reserveId}?action=supply`)
-                      }
-                    >
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <TokenIcon symbol={a.symbol} size={28} />
-                          <Box>
-                            <Typography variant="body2">{a.name}</Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {a.symbol} · {a.depositMarkets.length} market{a.depositMarkets.length > 1 ? 's' : ''}
-                            </Typography>
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Asset</TableCell>
+                    <TableCell align="right">APY</TableCell>
+                    <TableCell align="right">Total deposits</TableCell>
+                    <TableCell align="right">Liquidity</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {assets
+                    .filter((a) => a.bestDeposit)
+                    .map((a) => (
+                      <TableRow
+                        key={a.assetId.toString()}
+                        hover
+                        sx={{ cursor: 'pointer' }}
+                        onClick={() =>
+                          navigate(`/market/${chainId}/${a.bestDeposit!.spoke}/${a.bestDeposit!.reserve.reserveId}?action=supply`)
+                        }
+                      >
+                        <TableCell>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <TokenIcon symbol={a.symbol} size={28} />
+                            <Box>
+                              <Typography variant="body2">{a.name}</Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {a.symbol} · {a.depositMarkets.length} market{a.depositMarkets.length > 1 ? 's' : ''}
+                              </Typography>
+                            </Box>
                           </Box>
-                        </Box>
-                      </TableCell>
-                      <TableCell align="right">
-                        <ApyOf row={a.bestDeposit!} side="supply" />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Typography variant="body2">{formatUsd(amountToUsd(a.totalAdded, a.decimals, a.price))}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {formatAmount(a.totalAdded, a.decimals)} {a.symbol}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align="right">
-                        <Typography variant="body2">{formatUsd(amountToUsd(a.liquidity, a.decimals, a.price))}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {formatAmount(a.liquidity, a.decimals)} {a.symbol}
-                        </Typography>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
+                        </TableCell>
+                        <TableCell align="right">
+                          <ApyOf row={a.bestDeposit!} side="supply" />
+                        </TableCell>
+                        <TableCell align="right">
+                          <Typography variant="body2">{formatUsd(amountToUsd(a.totalAdded, a.decimals, a.price))}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatAmount(a.totalAdded, a.decimals)} {a.symbol}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Typography variant="body2">{formatUsd(amountToUsd(a.liquidity, a.decimals, a.price))}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatAmount(a.liquidity, a.decimals)} {a.symbol}
+                          </Typography>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </Paper>
           <Paper sx={{ p: 3, mb: 3 }}>
             <Typography variant="h4">Borrow opportunities</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               Hub assets you can borrow; base APY shown for the cheapest market of the hub.
             </Typography>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Asset</TableCell>
-                  <TableCell align="right">APY</TableCell>
-                  <TableCell align="right">Total borrows</TableCell>
-                  <TableCell align="right">Available to borrow</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {assets
-                  .filter((a) => a.bestBorrow)
-                  .map((a) => (
-                    <TableRow
-                      key={a.assetId.toString()}
-                      hover
-                      sx={{ cursor: 'pointer' }}
-                      onClick={() => navigate(`/market/${chainId}/${a.bestBorrow!.spoke}/${a.bestBorrow!.reserve.reserveId}?action=borrow`)}
-                    >
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <TokenIcon symbol={a.symbol} size={28} />
-                          <Box>
-                            <Typography variant="body2">{a.name}</Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {a.symbol} · {a.borrowMarkets.length} market{a.borrowMarkets.length > 1 ? 's' : ''}
-                            </Typography>
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Asset</TableCell>
+                    <TableCell align="right">APY</TableCell>
+                    <TableCell align="right">Total borrows</TableCell>
+                    <TableCell align="right">Available to borrow</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {assets
+                    .filter((a) => a.bestBorrow)
+                    .map((a) => (
+                      <TableRow
+                        key={a.assetId.toString()}
+                        hover
+                        sx={{ cursor: 'pointer' }}
+                        onClick={() => navigate(`/market/${chainId}/${a.bestBorrow!.spoke}/${a.bestBorrow!.reserve.reserveId}?action=borrow`)}
+                      >
+                        <TableCell>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <TokenIcon symbol={a.symbol} size={28} />
+                            <Box>
+                              <Typography variant="body2">{a.name}</Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {a.symbol} · {a.borrowMarkets.length} market{a.borrowMarkets.length > 1 ? 's' : ''}
+                              </Typography>
+                            </Box>
                           </Box>
-                        </Box>
-                      </TableCell>
-                      <TableCell align="right">
-                        <ApyOf row={a.bestBorrow!} side="borrow" />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Typography variant="body2">{formatUsd(amountToUsd(a.totalOwed, a.decimals, a.price))}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {formatAmount(a.totalOwed, a.decimals)} {a.symbol}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align="right">
-                        <Typography variant="body2">{formatUsd(amountToUsd(a.liquidity, a.decimals, a.price))}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {formatAmount(a.liquidity, a.decimals)} {a.symbol}
-                        </Typography>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
+                        </TableCell>
+                        <TableCell align="right">
+                          <ApyOf row={a.bestBorrow!} side="borrow" />
+                        </TableCell>
+                        <TableCell align="right">
+                          <Typography variant="body2">{formatUsd(amountToUsd(a.totalOwed, a.decimals, a.price))}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatAmount(a.totalOwed, a.decimals)} {a.symbol}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="right">
+                          <Typography variant="body2">{formatUsd(amountToUsd(a.liquidity, a.decimals, a.price))}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {formatAmount(a.liquidity, a.decimals)} {a.symbol}
+                          </Typography>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </Paper>
         </Grid>
         <Grid size={{ xs: 12, md: 5 }}>
@@ -472,11 +497,14 @@ export default function HubPage() {
                 const first = rows.find((r) => r.spokeName === m && r.reserve.hub.toLowerCase() === hubCfg.address.toLowerCase())!;
                 const count = rows.filter((r) => r.spokeName === m && r.reserve.hub.toLowerCase() === hubCfg.address.toLowerCase()).length;
                 return (
-                  <Box key={m} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Box
+                    key={m}
+                    sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 2, overflowWrap: 'anywhere' }}
+                  >
                     <Link component={RouterLink} to={`/market/${chainId}/${first.spoke}/${first.reserve.reserveId}`} underline="hover">
                       {m}
                     </Link>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'right' }}>
                       {count} asset{count > 1 ? 's' : ''} on this hub
                     </Typography>
                   </Box>

@@ -7,6 +7,8 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 COPY pnpm-lock.yaml package.json ./
+# The pi-ui design package is vendored as a local path: it must be in place before pnpm install.
+COPY vendor/pi-ui ./vendor/pi-ui
 RUN pnpm install --frozen-lockfile
 
 COPY . .

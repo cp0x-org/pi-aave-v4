@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 import { SnackbarProvider } from 'notistack';
 
 // assets
-import { IconCircleCheck, IconSquareRoundedX, IconInfoCircle, IconAlertCircle } from '@tabler/icons-react';
+import { IconCircleCheck, IconSquareRoundedX, IconInfoCircle, IconAlertTriangle } from '@tabler/icons-react';
 
 // ===========================|| SNACKBAR - NOTISTACK ||=========================== //
 
@@ -17,8 +17,8 @@ export default function Notistack({ children }: { children: ReactNode }) {
       iconVariant={{
         success: <IconCircleCheck style={iconSX} />,
         error: <IconSquareRoundedX style={iconSX} />,
-        warning: <IconInfoCircle style={iconSX} />,
-        info: <IconAlertCircle style={iconSX} />
+        warning: <IconAlertTriangle style={iconSX} />,
+        info: <IconInfoCircle style={iconSX} />
       }}
     >
       {children}
