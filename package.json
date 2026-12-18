@@ -36,7 +36,9 @@
     "knip": "knip",
     "test": "vitest run && node --test tests/*.test.mjs",
     "test:layout": "uilint layout --config uilint.config.mjs --workers 1 --format compact",
-    "check:deployments": "tsx scripts/check-deployments.ts"
+    "check:deployments": "tsx scripts/check-deployments.ts",
+    "history:serve": "tsx scripts/history/cli.ts serve",
+    "history:sync": "tsx scripts/history/cli.ts sync"
   },
   "browserslist": {
     "production": [

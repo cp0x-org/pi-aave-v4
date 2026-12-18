@@ -8,12 +8,13 @@ import { formatBps, formatUsd } from 'utils/format';
 interface Props {
   before: AccountDerived;
   after?: AccountDerived;
+  minimum?: bigint;
 }
 
 export const HF_WARNING = (WAD * 11n) / 10n;
 
 /** before → after summary of the account for a pending action; flags dangerous outcomes. */
-export default function HealthFactorPreview({ before, after }: Props) {
+export default function HealthFactorPreview({ before, after, minimum }: Props) {
   const changed = !!after;
   const row = (label: string, b: React.ReactNode, a?: React.ReactNode) => (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 0.75 }}>
@@ -35,7 +36,7 @@ export default function HealthFactorPreview({ before, after }: Props) {
       </Box>
     </Box>
   );
-  const blocked = !!after && after.healthFactor < WAD && after.totalDebtValueRay > 0n;
+  const blocked = !!after && minimum !== undefined && after.healthFactor < minimum && after.totalDebtValueRay > 0n;
   const risky = !!after && !blocked && after.healthFactor < HF_WARNING && after.totalDebtValueRay > 0n;
 
   return (
@@ -51,12 +52,14 @@ export default function HealthFactorPreview({ before, after }: Props) {
       {row('Debt', formatUsd(valueToUsd(before.totalDebtValue)), after && formatUsd(valueToUsd(after.totalDebtValue)))}
       {blocked && (
         <Alert severity="error" sx={{ mt: 1 }}>
-          This action would push the health factor below 1 and the transaction would revert.
+          This action cannot proceed below a health factor of {Number(minimum) / Number(WAD)}.
         </Alert>
       )}
       {risky && (
         <Alert severity="warning" sx={{ mt: 1 }}>
-          Health factor below 1.1 — the position could be liquidated on a small price move.
+          {after.healthFactor < WAD
+            ? 'The position remains eligible for liquidation after this action.'
+            : 'Health factor below 1.1. A small price move could trigger liquidation.'}
         </Alert>
       )}
     </Stack>

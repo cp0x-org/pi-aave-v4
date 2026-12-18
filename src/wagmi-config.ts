@@ -1,9 +1,8 @@
 import { connectorsForWallets } from '@rainbow-me/rainbowkit';
 import { injectedWallet, safeWallet, walletConnectWallet } from '@rainbow-me/rainbowkit/wallets';
-import { createConfig, fallback, http } from 'wagmi';
-import { mainnet, avalanche, base, arc as arcBase } from 'wagmi/chains';
-import { defineChain } from 'viem';
-import { CHAINS } from 'config/chains';
+import { createConfig, fallback } from 'wagmi';
+import { historyChains, rpcTransport } from 'config/rpcChains';
+const [mainnet, avalanche, base, arc] = historyChains;
 import { rpcUrlsFor, type RpcSettings } from 'hooks/useRpcSettings';
 import { resolveWalletConnectProjectId } from 'config/runtime';
 
@@ -15,18 +14,9 @@ export const APP_NAME = 'Aave V4 Interface by cp0x';
  */
 export const WALLETCONNECT_PROJECT_ID: string | undefined = resolveWalletConnectProjectId();
 
-/** Arc (chain 5042) ships without default RPCs in viem; use the bundled public endpoints. */
-const arc = defineChain({
-  ...arcBase,
-  rpcUrls: { default: { http: [...CHAINS[5042].rpcs] } },
-  blockExplorers: { default: { name: 'Arc Explorer', url: CHAINS[5042].explorer } },
-  // canonical Multicall3 is deployed on Arc (verified on-chain) but missing from viem's chain definition
-  contracts: { ...arcBase.contracts, multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } }
-});
-
 /** Builds the wagmi config; RPC order: user's custom (settings) → runtime config.js → bundled public defaults. */
 export function makeWagmiConfig(settings: RpcSettings = {}) {
-  const transport = (chainId: 1 | 43114 | 8453 | 5042) => fallback(rpcUrlsFor(chainId, settings).map((url) => http(url, { batch: true })));
+  const transport = (chainId: 1 | 43114 | 8453 | 5042) => fallback(rpcUrlsFor(chainId, settings).map(rpcTransport));
   const connectors = connectorsForWallets(
     [
       {

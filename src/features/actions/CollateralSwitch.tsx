@@ -13,6 +13,7 @@ import TxStepper from './TxStepper';
 import { useTxRunner } from './useTxRunner';
 
 interface Props {
+  locked?: boolean;
   chainId: number;
   entry: SpokeUserData;
   market: SpokeMarket;
@@ -22,7 +23,7 @@ interface Props {
 }
 
 /** Collateral on/off toggle that sends setUsingAsCollateral; disabled when the change would break the HF. */
-export default function CollateralSwitch({ chainId, entry, market, userReserve, user, size = 'small' }: Props) {
+export default function CollateralSwitch({ chainId, entry, market, userReserve, user, locked = false, size = 'small' }: Props) {
   const { address, chainId: walletChainId, isConnected } = useAccount();
   const runner = useTxRunner(chainId, user, market.spoke, 'collateral:' + market.reserve.reserveId);
   const [dialog, setDialog] = useState<'progress' | 'receipt'>();
@@ -42,7 +43,7 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
         : `Collateral factor ${formatBps(userReserve.userDynamic.collateralFactor)} · click to ${enable ? 'enable' : 'disable'}`;
 
   const toggle = async () => {
-    if (!owner || wouldBreak || !canCollateral) return;
+    if (locked || !owner || wouldBreak || !canCollateral) return;
     const plan = buildTxPlan({
       kind: 'collateral',
       market,
@@ -74,7 +75,7 @@ export default function CollateralSwitch({ chainId, entry, market, userReserve, 
             <Switch
               size={size}
               checked={userReserve.usingAsCollateral}
-              disabled={!canCollateral || !owner || wouldBreak || runner.busy}
+              disabled={locked || !canCollateral || !owner || wouldBreak || runner.busy}
               onChange={toggle}
             />
           </span>

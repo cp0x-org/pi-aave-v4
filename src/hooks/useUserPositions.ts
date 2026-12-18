@@ -1,4 +1,4 @@
-import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { useConfig } from 'wagmi';
 import { getPublicClient } from 'wagmi/actions';
 import type { Address } from 'viem';
@@ -21,7 +21,6 @@ export interface SpokeUserData {
 /** User positions on every configured spoke of the given networks. `user` may be a watched address. */
 export function useUserPositions(chainIds: SupportedChainId[], user: Address | undefined) {
   const config = useConfig();
-  const queryClient = useQueryClient();
   const targets = chainIds.flatMap((chainId) => (getDeployment(chainId)?.spokes ?? []).map((spoke) => ({ chainId, spoke })));
 
   const queries = useQueries({
@@ -31,14 +30,11 @@ export function useUserPositions(chainIds: SupportedChainId[], user: Address | u
         const client = getPublicClient(config, { chainId })!;
         const dep = getDeployment(chainId)!;
         const ctx = spokeContext(chainId, spoke);
-        // reuse cached markets when fresh; otherwise fetch (markets are needed to interpret positions)
-        const markets = await queryClient.fetchQuery({
-          queryKey: ['markets', chainId, spoke.address.toLowerCase()],
-          queryFn: () => fetchSpokeMarkets(client, ctx),
-          staleTime: MARKETS_REFETCH_MS / 2
-        });
+        // Market indexes, share prices, collateral factors and user debt must refer to the same block.
+        const block = await client.getBlockNumber({ cacheTime: 0 });
+        const markets = await fetchSpokeMarkets(client, ctx, block);
         const uctx: UserContext = { chainId, spoke: spoke.address, user: user!, nativeTokenGateway: dep.nativeTokenGateway };
-        const positions = await fetchUserPositions(client, uctx, markets);
+        const positions = await fetchUserPositions(client, uctx, markets, block);
         return { chainId, spoke, markets, positions };
       },
       enabled: !!user,

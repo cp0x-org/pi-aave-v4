@@ -43,6 +43,7 @@ export interface UserStage1 {
   status: { usingAsCollateral: boolean; borrowing: boolean }[];
   supplied: bigint[];
   drawnDebt: bigint[];
+  premiumDebt: bigint[];
 }
 
 type RawAccount = {
@@ -80,13 +81,14 @@ export function parseUserStage1(results: CallResult[], count: number): UserStage
     positions: [],
     status: [],
     supplied: [],
-    drawnDebt: []
+    drawnDebt: [],
+    premiumDebt: []
   };
   for (let i = 0; i < count; i++) {
     const p = c.next<RawPosition>(`getUserPosition(${i})`);
     const [usingAsCollateral, borrowing] = c.next<readonly [boolean, boolean]>(`getUserReserveStatus(${i})`);
     const supplied = c.next<bigint>(`getUserSuppliedAssets(${i})`);
-    const [drawnDebt] = c.next<readonly [bigint, bigint]>(`getUserDebt(${i})`);
+    const [drawnDebt, premiumDebt] = c.next<readonly [bigint, bigint]>(`getUserDebt(${i})`);
     out.positions.push({
       drawnShares: p.drawnShares,
       premiumShares: p.premiumShares,
@@ -97,6 +99,7 @@ export function parseUserStage1(results: CallResult[], count: number): UserStage
     out.status.push({ usingAsCollateral, borrowing });
     out.supplied.push(supplied);
     out.drawnDebt.push(drawnDebt);
+    out.premiumDebt.push(premiumDebt);
   }
   return out;
 }
@@ -113,6 +116,10 @@ export function planUserStage2(ctx: UserContext, markets: SpokeMarket[], s1: Use
       erc20Call(m.reserve.underlying, 'allowance', [ctx.user, ctx.spoke])
     );
   });
+  // Append the share reads so that existing captured multicall rows retain their layout.
+  markets.forEach((m) => {
+    calls.push(hubCall(m.reserve.hub, 'getAddedShares', [m.reserve.assetId]));
+  });
   return calls;
 }
 
@@ -124,7 +131,7 @@ export function parseUserStage2(ctx: UserContext, markets: SpokeMarket[], s1: Us
     const dyn = c.next<RawDynamic>(`getDynamicReserveConfig(user,${i})`);
     const collateralAssets = c.next<bigint>(`previewRemoveByShares(${i})`);
     const walletBalance = c.nextOr<bigint>(0n);
-    const allowance = c.nextOr<bigint>(0n);
+    const allowance = c.nextOr<bigint | undefined>(undefined);
     const p = s1.positions[i];
     const userDynamic: DynamicReserveConfig = {
       collateralFactor: BigInt(dyn.collateralFactor),
@@ -137,14 +144,23 @@ export function parseUserStage2(ctx: UserContext, markets: SpokeMarket[], s1: Us
       supplied: s1.supplied[i],
       collateralAssets,
       drawnDebt: s1.drawnDebt[i],
+      premiumDebt: s1.premiumDebt[i],
       premiumDebtRay: premiumDebtRay(p.premiumShares, p.premiumOffsetRay, m.hub.drawnIndex),
       usingAsCollateral: s1.status[i].usingAsCollateral,
       borrowing: s1.status[i].borrowing,
       userDynamic,
       walletBalance,
-      allowance
+      allowance: allowance ?? 0n,
+      allowanceUnavailable: allowance === undefined
     };
   });
+  // Archived fixtures have either no share suffix, only funded reserves, or the full set.
+  // The live reader validates the full result count against its current call plan.
+  if (c.remaining !== 0) {
+    const target = c.remaining === reserves.length ? reserves : reserves.filter((r) => r.position.suppliedShares > 0n);
+    if (c.remaining !== target.length) throw Error('Unexpected share result count');
+    for (const r of target) r.hubAddedShares = c.next<bigint>('getAddedShares');
+  }
   return { chainId: ctx.chainId, spoke: ctx.spoke, user: ctx.user, account: s1.account, reserves, gatewayApproved: s1.gatewayApproved };
 }
 

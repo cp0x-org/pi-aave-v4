@@ -132,6 +132,10 @@ export interface UserReserve {
   /** asset units via hub.previewRemoveByShares — what the Spoke uses as collateral value base */
   collateralAssets: bigint;
   drawnDebt: bigint;
+  /** On-chain premium component, rounded up separately from principal. */
+  premiumDebt?: bigint;
+  /** Pool shares for an active deposit at the position block. */
+  hubAddedShares?: bigint;
   /** asset units × RAY */
   premiumDebtRay: bigint;
   usingAsCollateral: boolean;
@@ -142,6 +146,7 @@ export interface UserReserve {
   walletBalance: bigint;
   /** allowance granted to the Spoke */
   allowance: bigint;
+  allowanceUnavailable?: boolean;
 }
 
 export interface UserAccount {

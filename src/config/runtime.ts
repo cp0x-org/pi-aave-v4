@@ -9,6 +9,8 @@ export interface RuntimeConfig {
   WALLETCONNECT_PROJECT_ID?: string;
   /** string = endpoint, null = API disabled, empty/undefined = build-time default (VITE_AAVE_API_URL) */
   AAVE_API_URL?: string | null;
+  /** Optional same-origin path to the independent, read-only history service. */
+  AAVE_HISTORY_URL?: string | null;
   /** keyed by chain id (`{ 1: 'https://…', 8453: ['…', '…'] }`) */
   RPC_URLS?: Record<string, string | string[] | undefined>;
 }

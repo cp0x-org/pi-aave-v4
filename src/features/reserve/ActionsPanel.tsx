@@ -31,6 +31,7 @@ export default function ActionsPanel({ chainId, spoke, market, initialAction, on
     return k;
   }, [market.canSupply, market.config.borrowable]);
   const pick = (a: string | null): Kind => (kinds.includes(a as Kind) ? (a as Kind) : kinds[0]);
+  const [locked, setLocked] = useState(false);
   const [kind, setKind] = useState<Kind>(pick(initialAction));
   useEffect(() => {
     setKind(pick(initialAction));
@@ -53,7 +54,7 @@ export default function ActionsPanel({ chainId, spoke, market, initialAction, on
       <Box sx={{ px: 1.5, pt: 1.5 }}>
         <Tabs
           value={kinds.indexOf(kind)}
-          onChange={(_, i) => setKind(kinds[i])}
+          onChange={(_, i) => !locked && setKind(kinds[i])}
           variant="fullWidth"
           sx={{
             '& .MuiTabs-list': { flexWrap: 'wrap' },
@@ -61,12 +62,21 @@ export default function ActionsPanel({ chainId, spoke, market, initialAction, on
           }}
         >
           {kinds.map((k) => (
-            <Tab key={k} label={LABELS[k]} />
+            <Tab key={k} label={LABELS[k]} disabled={locked && k !== kind} />
           ))}
         </Tabs>
       </Box>
       <Box sx={{ p: { xs: 2, sm: 3 } }}>
-        <ActionForm chainId={chainId} spoke={spoke} market={market} kind={kind} entry={entry} onPendingChange={onPendingChange} />
+        <ActionForm
+          key={[chainId, spoke.address, market.reserve.reserveId, kind, address].join(':')}
+          onLockChange={setLocked}
+          chainId={chainId}
+          spoke={spoke}
+          market={market}
+          kind={kind}
+          entry={entry}
+          onPendingChange={onPendingChange}
+        />
         {market.canSupply && market.dynamic.collateralFactor > 0n && entry && userReserve && address && userReserve.supplied > 0n && (
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2, px: 0.5 }}>
             <Box>
@@ -77,7 +87,15 @@ export default function ActionsPanel({ chainId, spoke, market, initialAction, on
                 Applies to your deposited balance on this market
               </Typography>
             </Box>
-            <CollateralSwitch chainId={chainId} entry={entry} market={market} userReserve={userReserve} user={address} size="medium" />
+            <CollateralSwitch
+              locked={locked}
+              chainId={chainId}
+              entry={entry}
+              market={market}
+              userReserve={userReserve}
+              user={address}
+              size="medium"
+            />
           </Box>
         )}
       </Box>

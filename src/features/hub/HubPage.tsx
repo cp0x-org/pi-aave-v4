@@ -1,3 +1,4 @@
+import { HistorySource } from 'components/HistorySource';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -82,7 +83,7 @@ interface HubAssetRow {
 function HubHistoryChart({ chainId, hub }: { chainId: number; hub: `0x${string}` }) {
   const theme = useTheme();
   const [win, setWin] = useState<TimeWindow>('LAST_MONTH');
-  const { data, isLoading } = useHubHistory(chainId, hub, win);
+  const { data, isLoading, asOf } = useHubHistory(chainId, hub, win);
   const chart = useMemo(() => {
     if (!data || data.length < 2) return null;
     const pts = [...data].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
@@ -129,6 +130,7 @@ function HubHistoryChart({ chainId, hub }: { chainId: number; hub: `0x${string}`
           ))}
         </ToggleButtonGroup>
       </Box>
+      <HistorySource asOf={asOf} series />
       {chart ? (
         <>
           <svg viewBox={`0 0 ${chart.W} ${chart.H}`} width="100%" height={chart.H} role="img" aria-label="Hub history">
@@ -174,7 +176,8 @@ function HubHistoryChart({ chainId, hub }: { chainId: number; hub: `0x${string}`
 }
 
 function HubActivity({ chainId, hub }: { chainId: number; hub: `0x${string}` }) {
-  const { data } = useHubActivities(chainId, hub);
+  const { data, asOf: activityTime, isError } = useHubActivities(chainId, hub);
+  if (isError) return <HistorySource unavailable="Hub activity" />;
   if (!data || data.length === 0) return null;
   const LABEL: Record<string, string> = { Supply: 'Deposited', Withdraw: 'Withdrawn', Borrow: 'Borrowed', Repay: 'Repaid' };
   return (
@@ -182,6 +185,7 @@ function HubActivity({ chainId, hub }: { chainId: number; hub: `0x${string}` }) 
       <Typography variant="h4" sx={{ mb: 2 }}>
         Hub activity
       </Typography>
+      <HistorySource asOf={activityTime} />
       <TableContainer>
         <Table size="small">
           <TableBody>
@@ -449,7 +453,9 @@ export default function HubPage() {
                         key={a.assetId.toString()}
                         hover
                         sx={{ cursor: 'pointer' }}
-                        onClick={() => navigate(`/market/${chainId}/${a.bestBorrow!.spoke}/${a.bestBorrow!.reserve.reserveId}?action=borrow`)}
+                        onClick={() =>
+                          navigate(`/market/${chainId}/${a.bestBorrow!.spoke}/${a.bestBorrow!.reserve.reserveId}?action=borrow`)
+                        }
                       >
                         <TableCell>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

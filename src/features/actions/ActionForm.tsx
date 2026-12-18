@@ -11,13 +11,13 @@ import { getDeployment, type SpokeConfig } from 'config/deployments';
 import type { SpokeUserData } from 'hooks/useUserPositions';
 import { useViewAddress } from 'hooks/useWatchAddress';
 import type { SpokeMarket } from 'protocol/types';
-import { computeAccount } from 'protocol/math/account';
-import { accountInputs, simulate, type SimAction } from 'protocol/math/simulate';
-import { amountToUsd, WAD } from 'protocol/math/units';
+import { reserveTotalDebt } from 'protocol/math/account';
+import { repayment, simulate, type SimAction } from 'protocol/math/simulate';
+import { amountToUsd } from 'protocol/math/units';
 import { buildTxPlan, type ActionKind } from 'protocol/writes';
 import { formatAmount, formatUsd } from 'utils/format';
 import { parseAmount, sanitizeAmountInput } from 'utils/amount';
-import { actionLimit, maxLeavesInterest, sendsWholePosition } from './limits';
+import { actionLimit, requiredHealthFactor, firstCollateralSupply, repaymentQuote } from './limits';
 import TxStepper from './TxStepper';
 import { useTxRunner } from './useTxRunner';
 
@@ -35,11 +35,13 @@ interface Props {
   market: SpokeMarket;
   kind: Exclude<ActionKind, 'collateral'>;
   entry?: SpokeUserData;
+  onLockChange: (locked: boolean) => void;
   onPendingChange?: (action: SimAction | undefined) => void;
 }
 
 /** Amount form for supply / withdraw / borrow / repay with limits, HF preview and the transaction stepper. */
-export default function ActionForm({ chainId, spoke, market, kind, entry, onPendingChange }: Props) {
+export default function ActionForm({ chainId, spoke, market: displayed, kind, entry, onPendingChange, onLockChange }: Props) {
+  const market = entry?.markets.find((m) => m.reserve.reserveId === displayed.reserve.reserveId) ?? displayed;
   const theme = useTheme();
   const { address: viewAddress, isConnected } = useViewAddress();
   const { chainId: walletChainId } = useAccount();
@@ -48,14 +50,21 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   const [input, setInput] = useState('');
   const [isMax, setIsMax] = useState(false);
   const [maxWhole, setMaxWhole] = useState(false);
+  const [exactDebt, setExactDebt] = useState(false);
   const [useNative, setUseNative] = useState(true);
   const runner = useTxRunner(
     chainId,
     viewAddress,
     spoke.address,
     kind + ':' + market.reserve.reserveId,
-    [input, isMax, useNative].join(':')
+    [input, isMax, useNative, isMax && maxWhole].join(':')
   );
+
+  const locked = runner.busy || runner.pending || runner.refreshFailed;
+  useEffect(() => {
+    onLockChange(locked);
+    return () => onLockChange(false);
+  }, [onLockChange, locked]);
 
   const cleared = useRef(runner.applied?.hash);
   useEffect(() => {
@@ -75,14 +84,23 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
   const nativeBalance = nativeBal?.value ?? 0n;
 
   const userReserve = entry?.positions.reserves.find((r) => r.reserveId === market.reserve.reserveId);
-  const account = useMemo(() => (entry ? computeAccount(accountInputs(entry.markets, entry.positions)) : undefined), [entry]);
+  const account = entry?.positions.account;
   const gasToken = (CHAINS[chainId] as ChainInfo).gasToken;
   const gasTokenReserve = gasToken && gasToken.address.toLowerCase() === market.reserve.underlying.toLowerCase() ? gasToken.reserve : 0n;
-  const limit = actionLimit({ kind, market, userReserve, account, useNative, isWrappedNative, gasTokenReserve, nativeBalance });
+  const limit = useMemo(
+    () => actionLimit({ kind, market, userReserve, account, context: entry, useNative, isWrappedNative, gasTokenReserve, nativeBalance }),
+    [kind, market, userReserve, account, entry, useNative, isWrappedNative, gasTokenReserve, nativeBalance]
+  );
   const decimals = market.reserve.decimals;
   const amount = parseAmount(input, decimals);
-  const whole = sendsWholePosition(kind, isMax && maxWhole, limit, amount);
-  const effectiveAmount = whole ? limit.max : amount;
+  const whole = kind === 'repay' && isMax && maxWhole;
+  const quote = kind === 'repay' && amount ? repaymentQuote(limit, amount, whole) : undefined;
+  const debt = userReserve ? reserveTotalDebt(userReserve.position.drawnShares, market.hub.drawnIndex, userReserve.premiumDebtRay) : 0n;
+  const effectiveAmount = whole && !quote?.blocked ? debt : amount;
+  const restored =
+    kind === 'repay' && amount && userReserve && !whole
+      ? repayment(userReserve.position.drawnShares, market.hub.drawnIndex, userReserve.premiumDebtRay, amount)
+      : undefined;
   const symbol = isWrappedNative ? (useNative ? chain.nativeSymbol : market.symbol) : display.symbol;
 
   useEffect(() => {
@@ -95,23 +113,31 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     setIsMax(false);
   }, [viewAddress, chainId, useNative]);
 
+  const activateCollateral = kind === 'supply' && !!userReserve && firstCollateralSupply(market, userReserve);
+  // An ERC-20 supply still needs a second, independently rejectable signature.
+  const atomicCollateral = activateCollateral && isWrappedNative && useNative;
   const pending = useMemo<SimAction | undefined>(
-    () => (effectiveAmount && effectiveAmount > 0n ? { type: kind, reserveId: market.reserve.reserveId, amount: effectiveAmount } : undefined),
-    [effectiveAmount, kind, market.reserve.reserveId]
+    () =>
+      effectiveAmount && effectiveAmount > 0n
+        ? { type: kind, reserveId: market.reserve.reserveId, amount: effectiveAmount, enable: atomicCollateral }
+        : undefined,
+    [effectiveAmount, kind, market.reserve.reserveId, atomicCollateral]
   );
   useEffect(() => {
     onPendingChange?.(pending);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending?.amount, pending?.type]);
+  }, [pending?.amount, pending?.type, pending?.enable, pending?.reserveId]);
 
   const sim = useMemo(() => (entry && pending ? simulate(entry.markets, entry.positions, pending) : undefined), [entry, pending]);
-  const hfBlocked = !!sim && sim.after.totalDebtValueRay > 0n && sim.after.healthFactor < WAD;
+  const minimum = requiredHealthFactor(kind, userReserve?.usingAsCollateral);
+  const hfBlocked = !!minimum && !!sim && sim.after.totalDebtValueRay > 0n && sim.after.healthFactor < minimum;
 
   const setPercent = (pct: number) => {
     const v = (limit.max * BigInt(pct)) / 100n;
     setInput(formatUnits(v, decimals));
     setIsMax(pct === 100);
     setMaxWhole(pct === 100 && limit.wholeOnMax);
+    setExactDebt(pct === 100 && limit.coversDebt === true && !limit.wholeOnMax);
   };
   const onInput = (raw: string) => {
     setInput(sanitizeAmountInput(raw));
@@ -136,39 +162,49 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
     cta = `Switch to ${getChainInfo(chainId)?.name}`;
     onClick = () => switchChain({ chainId });
     disabled = switching;
+  } else if (!entry || !userReserve) {
+    cta = 'Waiting for position data';
+    disabled = true;
   } else if (limit.blocked) {
     cta = limit.blocked;
     disabled = true;
   } else if (!amount || amount <= 0n) {
     cta = 'Enter an amount';
     disabled = true;
+  } else if (quote?.blocked) {
+    cta = quote.blocked;
+    disabled = true;
+  } else if (restored?.ineffective) {
+    cta = 'Amount too small to reduce principal';
+    disabled = true;
   } else if (effectiveAmount! > limit.max) {
     cta = kind === 'supply' || kind === 'repay' ? `Insufficient ${symbol} balance` : `Exceeds ${limit.label.toLowerCase()}`;
     disabled = true;
   } else if (hfBlocked) {
-    cta = 'Health factor would drop below 1';
+    cta = 'Health factor would drop below 1.01';
     disabled = true;
   } else {
     const plan = buildTxPlan({
       kind,
       market,
       user: viewAddress!,
-      amount: effectiveAmount!,
+      amount,
       max: whole,
       useNative: isWrappedNative && useNative,
       nativeTokenGateway: dep.nativeTokenGateway,
       userReserve,
       gatewayApproved: entry?.positions.gatewayApproved,
-      enableCollateralAfterSupply:
-        kind === 'supply' &&
-        market.dynamic.collateralFactor > 0n &&
-        !!userReserve &&
-        userReserve.supplied === 0n &&
-        !userReserve.usingAsCollateral
+      enableCollateralAfterSupply: activateCollateral
     });
     cta = plan.steps.length > 1 ? `${plan.steps[0].label} → ${TITLES[kind].cta}` : TITLES[kind].cta;
     onClick = async () => {
-      const summary = TITLES[kind].cta + ' ' + formatUnits(amount, decimals) + ' ' + symbol + (isMax ? ' (Max)' : '');
+      const summary =
+        TITLES[kind].cta +
+        ' ' +
+        formatUnits(amount, decimals) +
+        ' ' +
+        symbol +
+        (whole && quote ? ' (up to ' + formatUnits(quote.cap, decimals) + ' ' + symbol + ')' : isMax ? ' (Max)' : '');
       const outcome = await runner.run({ ...plan, summary });
       if (outcome === 'done') {
         setInput('');
@@ -206,6 +242,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         <CustomInput
           type="text"
           fullWidth
+          disabled={locked}
           value={input}
           onChange={(e) => onInput(e.target.value)}
           placeholder="0"
@@ -237,7 +274,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
               variant="outlined"
               size="small"
               onClick={() => setPercent(pct)}
-              disabled={limit.max === 0n}
+              disabled={locked || limit.max === 0n}
               sx={{
                 flex: '1 1 0',
                 minWidth: 0,
@@ -262,7 +299,7 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         {isWrappedNative && (
           <FormControlLabel
             sx={{ mt: 1 }}
-            control={<Switch size="small" checked={!useNative} onChange={(e) => setUseNative(!e.target.checked)} />}
+            control={<Switch disabled={locked} size="small" checked={!useNative} onChange={(e) => setUseNative(!e.target.checked)} />}
             label={
               <Typography variant="body2">
                 Use {market.symbol} (ERC-20) instead of native {chain.nativeSymbol}
@@ -272,12 +309,32 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         )}
         {kind === 'withdraw' && userReserve?.usingAsCollateral && account && account.totalDebtValueRay > 0n && (
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-            Max keeps the health factor above 1.01 since this asset backs your debt.
+            The withdrawal limit targets a health factor of at least 1.01 at the latest check. Prices can change before confirmation.
           </Typography>
         )}
-        {maxLeavesInterest(kind, isMax, limit, amount) && (
+        {whole && quote && (
+          <Typography variant="caption" display="block" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
+            Current debt: {formatUnits(debt, decimals)} {symbol}. Maximum payment: {formatUnits(quote.cap, decimals)} {symbol} including
+            interest.
+            {isWrappedNative && useNative ? ' The gateway refunds any excess.' : ''}
+          </Typography>
+        )}
+        {restored?.ineffective && (
+          <Typography variant="caption" display="block" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
+            {restored.premium > 0n
+              ? 'Pay only the premium of ' + formatUnits(restored.premium, decimals) + ' ' + symbol + ' or increase the amount. '
+              : ''}
+            To reduce principal, pay at least {formatUnits(restored.premium + restored.minimumPrincipal, decimals)} {symbol}.
+          </Typography>
+        )}
+        {kind === 'repay' && runner.applied && !runner.busy && !runner.refreshFailed && userReserve && (
+          <Typography variant="caption" display="block" sx={{ mt: 0.5, overflowWrap: 'anywhere' }}>
+            Remaining debt: {formatUnits(debt, decimals)} {symbol}
+          </Typography>
+        )}
+        {kind === 'repay' && isMax && exactDebt && (
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-            Your wallet covers the debt but not the interest that accrues until the transaction is mined: a tiny remainder may stay.
+            This payment is limited to the amount shown. Accrued interest may leave a small balance.
           </Typography>
         )}
         {kind === 'borrow' && account && (
@@ -299,6 +356,11 @@ export default function ActionForm({ chainId, spoke, market, kind, entry, onPend
         >
           {cta}
         </Button>
+        {runner.state.steps.length > 1 && runner.busy && (
+          <Typography display="block" variant="caption">
+            Fees for later steps are provisional. Each step is checked again before signing.
+          </Typography>
+        )}
         <TxStepper state={runner.state} chainId={chainId} />
       </Box>
     </Box>
