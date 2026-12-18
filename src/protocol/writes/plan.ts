@@ -1,6 +1,5 @@
 import type { Address } from 'viem';
 import type { SpokeMarket, UserReserve } from '../types';
-import { MAX_UINT256 } from '../math/units';
 import { borrowNativeTx, repayNativeTx, supplyNativeTx, withdrawNativeTx } from './gateway';
 import {
   approveTx,
@@ -19,7 +18,7 @@ export interface ActionInput {
   kind: ActionKind;
   market: SpokeMarket;
   user: Address;
-  /** asset units; use `max: true` for full withdraw/repay */
+  /** Original field amount. Only a funded full repayment may use a bounded interest allowance. */
   amount: bigint;
   max?: boolean;
   /** collateral toggle target */
@@ -44,6 +43,7 @@ export interface TxStep {
 }
 
 export interface TxPlan {
+  input: ActionInput;
   steps: TxStep[];
   /** human-readable summary, e.g. "Supply 1.5 WETH" */
   summary: string;
@@ -56,6 +56,10 @@ const RESET_ALLOWANCE_FIRST: Record<number, readonly string[]> = { 1: ['0xdac17f
 export const repayApprovalAmount = (debt: bigint) => debt + debt / 1000n + 1n;
 
 export function buildTxPlan(input: ActionInput): TxPlan {
+  return { input, ...buildSteps(input) };
+}
+
+function buildSteps(input: ActionInput): Omit<TxPlan, 'input'> {
   const { kind, market, user, amount, max, useNative, nativeTokenGateway } = input;
   const spoke = market.spoke;
   const id = market.reserve.reserveId;
@@ -111,7 +115,7 @@ export function buildTxPlan(input: ActionInput): TxPlan {
       return { steps, summary: `Supply ${symbol}` };
     }
     case 'withdraw': {
-      const amt = max ? MAX_UINT256 : amount;
+      const amt = amount;
       if (useNative) {
         ensureGateway();
         steps.push({ kind: 'action', label: 'Withdraw', request: withdrawNativeTx(nativeTokenGateway, spoke, id, amt) });
@@ -140,7 +144,7 @@ export function buildTxPlan(input: ActionInput): TxPlan {
         });
       } else {
         ensureAllowance(max ? repayApprovalAmount(amount) : amount);
-        steps.push({ kind: 'action', label: 'Repay', request: repayTx(spoke, id, max ? MAX_UINT256 : amount, user) });
+        steps.push({ kind: 'action', label: 'Repay', request: repayTx(spoke, id, max ? repayApprovalAmount(amount) : amount, user) });
       }
       return { steps, summary: `Repay ${symbol}` };
     }

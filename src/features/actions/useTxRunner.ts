@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAccount, usePublicClient, useWalletClient } from 'wagmi';
-import type { Address, Hash } from 'viem';
+import { preflight } from './planGuard';
+import type { Address, Hash, PublicClient } from 'viem';
 import { describeError, type TxPlan, type TxStep } from 'protocol/writes';
 import { dispatchError, dispatchInfo, dispatchSuccess } from 'utils/snackbar';
 import { receipts, unresolved, type Tracked } from 'utils/receipts';
@@ -24,6 +25,7 @@ export type RunOutcome = 'done' | 'pending' | 'failed' | 'interrupted';
 export interface StepState {
   step: Pick<TxStep, 'label' | 'description'>;
   status: StepStatus;
+  kind?: string;
   hash?: Hash;
   originalHash?: Hash;
   volatile?: boolean;
@@ -51,6 +53,7 @@ function receiptStep(tx: Tracked): StepState {
   } as const;
   return {
     step: { label: tx.label },
+    kind: tx.stepKind,
     status: status[tx.status],
     hash: tx.hash,
     originalHash: tx.originalHash,
@@ -154,7 +157,7 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
       return 'interrupted';
     const planId = crypto.randomUUID();
     inFlight.current = context;
-    const steps: StepState[] = plan.steps.map((step) => ({ step, status: 'pending' }));
+    const steps: StepState[] = plan.steps.map((step) => ({ step, kind: step.kind, status: 'pending' }));
     const show = (running: boolean, failed = false) => {
       if (active.current === context)
         setLocal({
@@ -174,11 +177,11 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
         if (active.current !== context) return 'interrupted';
         const { request } = step;
         try {
-          steps[i] = { step, status: 'simulating' };
+          steps[i] = { step, kind: step.kind, status: 'simulating' };
           show(true);
-          const estimated = await publicClient.estimateGas({ account: owner, to: request.to, data: request.data, value: request.value });
+          const { gas, fees } = await preflight(publicClient as PublicClient, plan, i, owner, steps[i - 1]?.hash);
           if (active.current !== context) return 'interrupted';
-          steps[i] = { step, status: 'signing' };
+          steps[i] = { step, kind: step.kind, status: 'signing' };
           show(true);
           const tx = await receipts.submit(
             {
@@ -198,11 +201,12 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
                 to: request.to,
                 data: request.data,
                 value: request.value,
-                gas: (estimated * 130n) / 100n,
+                gas,
+                ...fees,
                 chain: walletClient.chain
               }),
             (options, binding) => {
-              steps[i] = { step, status: 'mining', hash: options.hash, volatile: receipts.latest(key)?.volatile };
+              steps[i] = { step, kind: step.kind, status: 'mining', hash: options.hash, volatile: receipts.latest(key)?.volatile };
               show(true);
               return wait(options, binding);
             }
@@ -225,7 +229,7 @@ export function useTxRunner(chainId: number, user: Address | undefined, spoke: A
         } catch (error) {
           if (active.current !== context) return 'interrupted';
           const friendly = describeError(error);
-          steps[i] = { step, status: 'failed', error: friendly.title };
+          steps[i] = { step, kind: step.kind, status: 'failed', error: friendly.title };
           show(false, true);
           if (friendly.rejected) dispatchInfo(friendly.title);
           else dispatchError(step.label + ' failed: ' + friendly.title);

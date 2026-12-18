@@ -9,6 +9,8 @@ window._env_ = {
   // Set to null to disable the API entirely (those sections are hidden, everything else is read on-chain).
   AAVE_API_URL: '',
 
+  // Optional same-origin history endpoint, for example '/aave-history/v1'. No fallback request unless configured.
+  AAVE_HISTORY_URL: null,
   // RPC endpoints per chain id — a string or an array of URLs, e.g. keyed Alchemy/dRPC/QuickNode URLs.
   // They are tried BEFORE the bundled public RPCs (which stay as fallback); a custom RPC entered by the user in the UI comes first of all.
   RPC_URLS: {

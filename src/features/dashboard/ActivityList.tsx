@@ -1,3 +1,4 @@
+import { HistorySource } from 'components/HistorySource';
 import { Chip, Link, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import type { Address } from 'viem';
 import { useActivities } from 'api/hooks';
@@ -9,13 +10,15 @@ const LABEL: Record<string, string> = { Supply: 'Deposit', Withdraw: 'Withdraw',
 
 /** Recent on-chain activity of the address (optional API). */
 export default function ActivityList({ user, chainIds }: { user: Address; chainIds: number[] }) {
-  const { data, isLoading } = useActivities(user, chainIds);
+  const { data, isLoading, asOf, isError } = useActivities(user, chainIds);
+  if (isError) return <HistorySource unavailable="Account activity" />;
   if (!isLoading && (!data || data.items.length === 0)) return null;
   return (
     <Paper sx={{ p: 3, mb: 3 }}>
       <Typography variant="h4" sx={{ mb: 2 }}>
         Activity
       </Typography>
+      <HistorySource asOf={asOf} />
       <TableContainer>
         <Table size="small">
           <TableHead>

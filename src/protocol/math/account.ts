@@ -91,7 +91,7 @@ export function computeAccount(inputs: AccountReserveInput[]): AccountDerived {
 
 /** Total debt (asset units, rounded up) of one reserve position. */
 export const reserveTotalDebt = (drawnShares: bigint, drawnIndex: bigint, premiumDebtRay: bigint): bigint =>
-  fromRayUp(drawnShares * drawnIndex + premiumDebtRay);
+  fromRayUp(drawnShares * drawnIndex) + fromRayUp(premiumDebtRay);
 
 /** Premium debt (asset units × RAY) = premiumShares × drawnIndex − premiumOffsetRay (Premium.calculatePremiumRay). */
 export const premiumDebtRay = (premiumShares: bigint, premiumOffsetRay: bigint, drawnIndex: bigint): bigint =>

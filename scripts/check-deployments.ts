@@ -6,13 +6,14 @@
  *
  * Usage: pnpm check:deployments
  */
+import { historyDeployment } from './history/catalog';
 import { DEPLOYMENTS } from '../src/config/deployments';
 
 const MANIFEST_URL = 'https://assets.aave.com/address-book/releases/latest/manifest.json';
 const API_URL = 'https://api.v4.aave.com/graphql';
 
 const lower = (a: string) => a.toLowerCase();
-const moduleName: Record<number, string> = { 1: 'AaveV4Ethereum', 43114: 'AaveV4Avalanche', 8453: 'AaveV4Base' };
+const moduleName: Record<number, string> = { 1: 'AaveV4Ethereum', 43114: 'AaveV4Avalanche', 5042:'AaveV4Arc', 8453: 'AaveV4Base' };
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
@@ -67,8 +68,7 @@ async function checkApi() {
     errors?: { message: string }[];
   }>(API_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
   if (res.errors?.length) {
-    console.log(`  [warn] API errors: ${res.errors.map((e) => e.message).join('; ')}`);
-    return;
+    throw Error('API coverage check failed');
   }
   const data = res.data!;
   for (const c of data.chains) {
@@ -92,6 +92,15 @@ async function checkApi() {
     if (!ours) console.log(`  [warn] chain ${h.chain.chainId}: API hub "${h.name}" ${h.address} is not configured`);
     else if (ours.name !== h.name) console.log(`  [warn] chain ${h.chain.chainId}: hub name differs — ours "${ours.name}", API "${h.name}" (update src/config/names.ts)`);
   }
+  for(const id of chainIds){
+    const d=historyDeployment(id);
+    for(const kind of ['spokes','hubs'] as const){
+      const deployed=new Set(data[kind].filter(x=>x.chain.chainId===id).map(x=>lower(x.address)));
+      const local=new Set(d[kind].map(x=>lower(x.address)));
+      if(local.size!==deployed.size||[...local].some(a=>!deployed.has(a)))throw Error('History coverage mismatch on '+id+' for '+kind);
+      console.log('  history '+id+' '+kind+': '+local.size+' matched');
+    }
+  }
   console.log(`  API: ${data.spokes.length} spokes, ${data.hubs.length} hubs across ${chainIds.join(',')}`);
 }
 
@@ -109,7 +118,7 @@ async function main() {
       console.log(`  [error] ${label}: ${(e as Error).message}`);
     }
   }
-  process.exit(failures === 2 ? 1 : 0);
+  process.exitCode=failures>0?1:0;
 }
 
 main();

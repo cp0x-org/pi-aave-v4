@@ -4,7 +4,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spokeAbi, nativeTokenGatewayAbi, erc20Abi } from '../src/abi';
 import { buildTxPlan, repayApprovalAmount } from '../src/protocol/writes';
-import { MAX_UINT256 } from '../src/protocol/math/units';
 import type { SpokeMarket, UserReserve } from '../src/protocol/types';
 
 const fixtureFile = readdirSync(join(__dirname, 'fixtures')).find((f) => f.endsWith('.json'))!;
@@ -38,16 +37,16 @@ describe('buildTxPlan', () => {
     expect(decode(spokeAbi, plan.steps[1].request.data).functionName).toBe('setUsingAsCollateral');
   });
 
-  it('withdraw max uses uint256.max', () => {
+  it('withdraw max is bounded by the field', () => {
     const plan = buildTxPlan({ ...base, kind: 'withdraw', amount: 1n, max: true });
-    expect(decode(spokeAbi, plan.steps[0].request.data).args).toEqual([market.reserve.reserveId, MAX_UINT256, user]);
+    expect(decode(spokeAbi, plan.steps[0].request.data).args).toEqual([market.reserve.reserveId, 1n, user]);
   });
 
-  it('repay max approves debt + buffer and repays uint256.max', () => {
+  it('repay max uses the same finite limit for approval and repayment', () => {
     const debt = 1_000_000n;
     const plan = buildTxPlan({ ...base, kind: 'repay', amount: debt, max: true, userReserve: ur(0n) });
     expect(decode(erc20Abi, plan.steps[0].request.data).args).toEqual([market.spoke, repayApprovalAmount(debt)]);
-    expect(decode(spokeAbi, plan.steps[1].request.data).args).toEqual([market.reserve.reserveId, MAX_UINT256, user]);
+    expect(decode(spokeAbi, plan.steps[1].request.data).args).toEqual([market.reserve.reserveId, 1_001_001n, user]);
   });
 
   it('native supply without gateway approval → setUserPositionManager then supplyNative with value', () => {

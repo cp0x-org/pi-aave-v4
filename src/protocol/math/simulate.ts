@@ -1,6 +1,6 @@
 import type { SpokeMarket, UserSpokePositions } from '../types';
 import { computeAccount, type AccountDerived, type AccountReserveInput } from './account';
-import { rayDivUp } from './units';
+import { divUp, fromRayUp, rayDivDown, rayDivUp, RAY, clamp0 } from './units';
 
 export type ActionType = 'supply' | 'withdraw' | 'borrow' | 'repay' | 'collateral';
 
@@ -9,12 +9,31 @@ export interface SimAction {
   reserveId: bigint;
   /** asset units; ignored for 'collateral' */
   amount?: bigint;
-  /** for 'collateral' */
+  /** Collateral switch, or activation in the same native supply call. */
   enable?: boolean;
 }
 
-/** Actions after which the Spoke refreshes the user's dynamic config to the reserve's current key. */
-const RISK_INCREASING: ActionType[] = ['borrow', 'withdraw', 'collateral'];
+// Hub SharesMath.sol includes virtual balances in both conversion directions.
+const VIRTUAL = 1_000_000n;
+export function remainingCollateral(assets: bigint, shares: bigint, owned: bigint, amount: bigint): bigint {
+  const burned = divUp(amount * (shares + VIRTUAL), assets + VIRTUAL);
+  if (burned >= owned || burned > shares || amount > assets) return 0n;
+  return ((owned - burned) * (assets + VIRTUAL - amount)) / (shares + VIRTUAL - burned);
+}
+
+export function repayment(drawnShares: bigint, index: bigint, premiumRay: bigint, amount: bigint) {
+  const premium = fromRayUp(premiumRay);
+  const paid = clamp0(amount - premium);
+  const burned = rayDivDown(paid, index);
+  const remainder = clamp0(drawnShares - burned);
+  return {
+    drawnShares: remainder,
+    premiumDebtRay: clamp0(premiumRay - amount * RAY),
+    ineffective: paid > 0n && burned === 0n && drawnShares > 0n,
+    minimumPrincipal: fromRayUp(index),
+    premium
+  };
+}
 
 /** Builds account inputs for the user on a spoke. `useCurrentDynamic` applies the reserve's current CF instead of the user's snapshot. */
 export function accountInputs(markets: SpokeMarket[], positions: UserSpokePositions, useCurrentDynamic = false): AccountReserveInput[] {
@@ -43,12 +62,15 @@ export interface Simulation {
 }
 
 /**
- * Simulates the account state after an action. Debt is tracked in drawn shares (premium shares are
- * re-derived by the Spoke on every action; we approximate by scaling premium debt with drawn debt).
+ * Simulates the account state after an action. Debt is tracked in drawn shares and the unrounded premium.
  */
 export function simulate(markets: SpokeMarket[], positions: UserSpokePositions, action: SimAction): Simulation {
   const before = computeAccount(accountInputs(markets, positions));
-  const riskIncreasing = RISK_INCREASING.includes(action.type);
+  const current = positions.reserves.find((r) => r.reserveId === action.reserveId);
+  const riskIncreasing =
+    action.type === 'borrow' ||
+    (action.type === 'withdraw' && !!current?.usingAsCollateral) ||
+    (action.type === 'collateral' && !action.enable);
   const inputs = accountInputs(markets, positions, riskIncreasing);
   const m = markets.find((x) => x.reserve.reserveId === action.reserveId);
   if (!m) throw new Error(`market ${action.reserveId} not found`);
@@ -73,11 +95,24 @@ export function simulate(markets: SpokeMarket[], positions: UserSpokePositions, 
 
   switch (action.type) {
     case 'supply':
-      row.collateralAssets += amount;
-      // new supplies are enabled as collateral by default only if CF > 0 and the user already uses it; keep as-is
+      if (current?.hubAddedShares !== undefined) {
+        const shares = current.hubAddedShares + VIRTUAL;
+        const assets = m.hub.totalAdded + VIRTUAL;
+        const minted = (amount * shares) / assets;
+        row.collateralAssets = ((current.position.suppliedShares + minted) * (assets + amount)) / (shares + minted);
+      } else {
+        row.collateralAssets += amount;
+      }
+      if (action.enable) {
+        row.usingAsCollateral = true;
+        row.collateralFactor = m.dynamic.collateralFactor;
+      }
       break;
     case 'withdraw': {
-      row.collateralAssets = amount >= row.collateralAssets ? 0n : row.collateralAssets - amount;
+      row.collateralAssets =
+        current?.hubAddedShares !== undefined
+          ? remainingCollateral(m.hub.totalAdded, current.hubAddedShares, current.position.suppliedShares, amount)
+          : 0n;
       break;
     }
     case 'borrow': {
@@ -87,26 +122,14 @@ export function simulate(markets: SpokeMarket[], positions: UserSpokePositions, 
       break;
     }
     case 'repay': {
-      const debtRay = row.drawnShares * row.drawnIndex + row.premiumDebtRay;
-      const amountRay = amount * 10n ** 27n;
-      if (amountRay >= debtRay) {
-        row.drawnShares = 0n;
-        row.premiumDebtRay = 0n;
-        row.borrowing = false;
-      } else {
-        // premium is repaid first (UserPositionUtils.calculateRestoreAmount), then drawn
-        if (amountRay <= row.premiumDebtRay) {
-          row.premiumDebtRay -= amountRay;
-        } else {
-          const drawnPart = amount - (row.premiumDebtRay + 10n ** 27n - 1n) / 10n ** 27n;
-          row.premiumDebtRay = 0n;
-          row.drawnShares -= (drawnPart * 10n ** 27n) / row.drawnIndex;
-          if (row.drawnShares < 0n) row.drawnShares = 0n;
-        }
-      }
+      const repaid = repayment(row.drawnShares, row.drawnIndex, row.premiumDebtRay, amount);
+      row.drawnShares = repaid.drawnShares;
+      row.premiumDebtRay = repaid.premiumDebtRay;
+      row.borrowing = row.drawnShares > 0n || row.premiumDebtRay > 0n;
       break;
     }
     case 'collateral':
+      if (action.enable) row.collateralFactor = m.dynamic.collateralFactor;
       row.usingAsCollateral = !!action.enable;
       break;
   }

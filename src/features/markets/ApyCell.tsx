@@ -10,20 +10,21 @@ export function useDisplayApy(market: SpokeMarket): {
   supply: number;
   borrow: number;
   extras?: ReserveExtras;
+  baseOnly: boolean;
   supplyBase: number;
   borrowBase: number;
 } {
-  const { data } = useReserveExtras(market.chainId);
+  const { data, isError } = useReserveExtras(market.chainId);
   const extras = data?.[extrasKey(market.spoke, market.reserve.reserveId)];
   const supplyBase = aprToApy(market.supplyAprRay);
   const borrowBase = aprToApy(market.borrowAprRay);
   const supply = supplyBase + (extras?.underlyingApy ?? 0) + (extras?.supplyRewards.reduce((a, r) => a + r.apy, 0) ?? 0);
   const borrow = Math.max(0, borrowBase - (extras?.borrowRewards.reduce((a, r) => a + r.apy, 0) ?? 0));
-  return { supply, borrow, extras, supplyBase, borrowBase };
+  return { supply, borrow, extras, supplyBase, borrowBase, baseOnly: isError };
 }
 
 export function SupplyApy({ market, variant = 'body2' }: { market: SpokeMarket; variant?: 'body2' | 'h4' }) {
-  const { supply, supplyBase, extras } = useDisplayApy(market);
+  const { baseOnly, supply, supplyBase, extras } = useDisplayApy(market);
   const notes: string[] = [];
   if (extras?.underlyingApy) notes.push(`Includes estimated underlying yield ${formatPercent(extras.underlyingApy)}`);
   for (const r of extras?.supplyRewards ?? [])
@@ -33,6 +34,11 @@ export function SupplyApy({ market, variant = 'body2' }: { market: SpokeMarket; 
       <Typography variant={variant} component="span" fontWeight={600}>
         {formatPercent(supply)}
       </Typography>
+      {baseOnly && (
+        <Typography variant="caption" color="text.secondary" display="block">
+          Base rate only
+        </Typography>
+      )}
       {notes.length > 0 && (
         <Typography variant="caption" color="text.secondary" display="block">
           {extras?.underlyingApy ? 'Includes underlying yield' : 'Includes rewards'}
@@ -50,7 +56,7 @@ export function SupplyApy({ market, variant = 'body2' }: { market: SpokeMarket; 
 }
 
 export function BorrowApy({ market, variant = 'body2' }: { market: SpokeMarket; variant?: 'body2' | 'h4' }) {
-  const { borrow, borrowBase, extras } = useDisplayApy(market);
+  const { baseOnly, borrow, borrowBase, extras } = useDisplayApy(market);
   const notes = (extras?.borrowRewards ?? []).map(
     (r) => `${r.token} borrow rewards −${formatPercent(r.apy)} (Merkl, until ${new Date(r.endDate).toLocaleDateString('en-GB')})`
   );
@@ -59,6 +65,11 @@ export function BorrowApy({ market, variant = 'body2' }: { market: SpokeMarket; 
       <Typography variant={variant} component="span" fontWeight={600}>
         {formatPercent(borrow)}
       </Typography>
+      {baseOnly && (
+        <Typography variant="caption" color="text.secondary" display="block">
+          Base rate only
+        </Typography>
+      )}
       {notes.length > 0 && (
         <Typography variant="caption" color="text.secondary" display="block">
           Includes rewards
