@@ -57,7 +57,43 @@ export function convertLog(chainId: number, log: RecordLog, time: number, catalo
   };
 }
 
-const blockAt = (client: PublicClient, n: number) => client.getBlock({ blockNumber: BigInt(n) });
+async function blockAt(client: PublicClient, n: number) {
+  const block = await client.getBlock({ blockNumber: BigInt(n) });
+  if (block.number !== BigInt(n) || !block.hash) throw Error('Unexpected block header');
+  return block;
+}
+
+// Check both sides of the first deployment without querying unrelated blocks back to genesis.
+const firstProxy = new Map([
+  [8453, 51478830],
+  [43114, 89721383]
+]);
+
+async function deploymentBlock(client: PublicClient, dep: HistoryDeployment, height: number) {
+  const deployed = async (n: number) => {
+    for (const s of dep.spokes) {
+      const code = await client.getCode({ address: s.address, blockNumber: BigInt(n) });
+      if (code && code !== '0x') return true;
+    }
+    return false;
+  };
+  const first = firstProxy.get(dep.chainId);
+  if (first === undefined) return firstBlock(0, height, deployed);
+  if (first > height || (await deployed(first - 1)) || !(await deployed(first))) throw Error('Unverified deployment block');
+  return first;
+}
+
+async function commonHead(client: PublicClient, logs: PublicClient, chainId: number) {
+  const head = await client.getBlock({ blockTag: 'finalized' });
+  if (client === logs) return head;
+  if ((await logs.getChainId()) !== chainId) throw Error('Wrong log network');
+  const other = await logs.getBlock({ blockTag: 'finalized' });
+  const shared = other.number < head.number ? await blockAt(client, Number(other.number)) : head;
+  const logHead = shared.number === other.number ? other : await blockAt(logs, Number(shared.number));
+  if (!shared.hash || shared.hash !== logHead.hash) throw Error('Inconsistent finalized block');
+  return shared;
+}
+
 async function firstBlock(low: number, high: number, match: (num: number) => Promise<boolean>) {
   while (low < high) {
     const mid = Math.floor((low + high) / 2);
@@ -93,21 +129,30 @@ export function catalogFor(markets: SpokeMarket[]) {
   return catalog;
 }
 
-export async function collectEvents(client: PublicClient, dep: HistoryDeployment, catalog: Map<string, Meta>, first: number, last: number) {
-  const logs = await client.getLogs({ address: dep.spokes.map((s) => s.address), fromBlock: BigInt(first), toBlock: BigInt(last) });
+export async function collectEvents(
+  client: PublicClient,
+  dep: HistoryDeployment,
+  catalog: Map<string, Meta>,
+  first: number,
+  last: number,
+  source = client
+) {
+  const logs = await source.getLogs({ address: dep.spokes.map((s) => s.address), fromBlock: BigInt(first), toBlock: BigInt(last) });
   const events: EventRow[] = [];
-  const times = new Map<bigint, number>();
+  const blocks = new Map<bigint, { hash: string; timestamp: bigint }>();
   for (const log of logs) {
     if (!log.topics[0] || !topics.has(log.topics[0])) continue;
     if (log.removed || log.blockNumber == null || log.transactionHash == null || log.logIndex == null) throw Error('Unfinalized event');
+    if (log.blockNumber < first || log.blockNumber > last) throw Error('Event outside block range');
     const decoded = decodeEventLog({ abi: spokeAbi, data: log.data, topics: log.topics, strict: true });
-    let time = times.get(log.blockNumber);
-    if (time === undefined) {
-      const block = await blockAt(client, Number(log.blockNumber));
-      if (block.hash !== log.blockHash) throw Error('Event block reorganized');
-      time = Number(block.timestamp) * 1000;
-      times.set(log.blockNumber, time);
+    let block = blocks.get(log.blockNumber);
+    if (!block) {
+      const { hash, timestamp } = await blockAt(client, Number(log.blockNumber));
+      block = { hash, timestamp };
+      blocks.set(log.blockNumber, block);
     }
+    if (block.hash !== log.blockHash) throw Error('Event block reorganized');
+    const time = Number(block.timestamp) * 1000;
     events.push(
       convertLog(dep.chainId, { ...log, eventName: decoded.eventName, args: decoded.args as Record<string, unknown> }, time, catalog)
     );
@@ -178,11 +223,19 @@ export async function holderSamples(client: PublicClient, db: HistoryStore, mark
   return samples;
 }
 
-export async function sync(client: PublicClient, db: HistoryStore, chainId: number, chunk: number, signal: AbortSignal, bucketLimit = 24) {
+export async function sync(
+  client: PublicClient,
+  db: HistoryStore,
+  chainId: number,
+  chunk: number,
+  signal: AbortSignal,
+  bucketLimit = 24,
+  logs = client
+) {
   const dep = historyDeployment(chainId);
   if (!Number.isSafeInteger(chunk) || chunk < 1) throw Error('Invalid log range');
   if (!dep || (await client.getChainId()) !== chainId) throw Error('Wrong index network');
-  const head = await client.getBlock({ blockTag: 'finalized' });
+  const head = await commonHead(client, logs, chainId);
   const height = Number(head.number),
     time = Number(head.timestamp) * 1000;
   const markets = await marketState(client, dep, height);
@@ -217,25 +270,20 @@ export async function sync(client: PublicClient, db: HistoryStore, chainId: numb
     db.rewind(chainId, tip.first - 1);
     tip = db.tip(chainId);
   }
-  let first = db.first(chainId);
-  if (first === undefined) {
-    // A proxy has code before the first reserve is listed. Begin at the earliest deployed proxy.
-    first = await firstBlock(0, height, async (n) => {
-      for (const s of dep.spokes) {
-        const code = await client.getCode({ address: s.address, blockNumber: BigInt(n) });
-        if (code && code !== '0x') return true;
-      }
-      return false;
-    });
-  }
+  const first = db.first(chainId) ?? (await deploymentBlock(client, dep, height));
   const startTime = Number((await blockAt(client, first)).timestamp) * 1000;
   db.startTime(chainId, startTime);
   for (let start = tip ? tip.last + 1 : first; start <= height; start += chunk) {
     signal.throwIfAborted();
     const last = Math.min(start + chunk - 1, height);
     const end = await blockAt(client, last);
-    const events = await collectEvents(client, dep, catalog, start, last);
-    if ((await blockAt(client, last)).hash !== end.hash) throw Error('Range changed while reading');
+    if (logs !== client) {
+      const [left, right] = await Promise.all([blockAt(client, start), blockAt(logs, start)]);
+      if (left.hash !== right.hash || (await blockAt(logs, last)).hash !== end.hash) throw Error('Log range is on another chain');
+    }
+    const events = await collectEvents(client, dep, catalog, start, last, logs);
+    if ((await blockAt(client, last)).hash !== end.hash || (logs !== client && (await blockAt(logs, last)).hash !== end.hash))
+      throw Error('Range changed while reading');
     db.append({ chainId, first: start, last, events, hash: end.hash, time: Number(end.timestamp) * 1000 });
   }
   const holders = await holderSamples(client, db, markets, height);
