@@ -1,3 +1,4 @@
+import { HistorySource } from 'components/HistorySource';
 import { useMemo, useState } from 'react';
 import { Box, ToggleButton, ToggleButtonGroup, Typography, useTheme } from '@mui/material';
 import type { Address } from 'viem';
@@ -24,7 +25,7 @@ interface Props {
 export default function ApyHistoryChart({ chainId, spoke, reserveId, showBorrow }: Props) {
   const theme = useTheme();
   const [win, setWin] = useState<TimeWindow>('LAST_MONTH');
-  const { data, isLoading, isError } = useApyHistory(chainId, spoke, reserveId, win);
+  const { data, isLoading, isError, asOf } = useApyHistory(chainId, spoke, reserveId, win);
 
   const chart = useMemo(() => {
     if (!data) return null;
@@ -69,6 +70,7 @@ export default function ApyHistoryChart({ chainId, spoke, reserveId, showBorrow 
           ))}
         </ToggleButtonGroup>
       </Box>
+      <HistorySource asOf={asOf} series />
       {chart ? (
         <svg viewBox={`0 0 ${chart.W} ${chart.H}`} width="100%" height={chart.H} role="img" aria-label="APY history">
           {chart.ticks.map((t) => (

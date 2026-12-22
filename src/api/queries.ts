@@ -1,5 +1,11 @@
 import { gql } from './client';
 
+function quantity(raw: unknown) {
+  if ((typeof raw !== 'string' && typeof raw !== 'number') || String(raw).trim() === '' || !Number.isFinite(Number(raw)))
+    throw Error('Missing numeric field');
+  return Number(raw);
+}
+
 export type TimeWindow = 'LAST_DAY' | 'LAST_WEEK' | 'LAST_MONTH' | 'LAST_SIX_MONTHS' | 'LAST_YEAR' | 'ALL';
 
 export interface ApySample {
@@ -19,7 +25,7 @@ export async function fetchApyHistory(reserveId: string, window: TimeWindow): Pr
     }`,
     { reserve: reserveId, window }
   );
-  const map = (xs: { date: string; avgRate: { value: string } }[]) => xs.map((x) => ({ date: x.date, rate: Number(x.avgRate.value) }));
+  const map = (xs: { date: string; avgRate: { value: string } }[]) => xs.map((x) => ({ date: x.date, rate: quantity(x.avgRate.value) }));
   return { supply: map(data.supply), borrow: map(data.borrow) };
 }
 
@@ -48,8 +54,8 @@ export async function fetchReserveHolders(reserveId: string): Promise<ReserveHol
   return data.reserveHolders.items.map((h) => ({
     address: h.address,
     amount: h.amount.amount.value,
-    amountUsd: Number(h.amount.exchange.value),
-    weight: Number(h.weight.value)
+    amountUsd: quantity(h.amount.exchange.value),
+    weight: quantity(h.weight.value)
   }));
 }
 
@@ -81,10 +87,10 @@ function mapActivity(it: Record<string, unknown>): ActivityItem {
     txHash: String(it.txHash ?? ''),
     spoke: spoke?.address ?? '',
     spokeName: spoke?.name ?? '',
-    chainId: Number((it.chain as { chainId: number } | undefined)?.chainId ?? 0),
+    chainId: quantity((it.chain as { chainId: number } | undefined)?.chainId ?? 0),
     symbol: amt?.token.info.symbol ?? '',
     amount: amt?.amount.value,
-    amountUsd: amt ? Number(amt.exchange.value) : undefined
+    amountUsd: amt ? quantity(amt.exchange.value) : undefined
   };
 }
 
@@ -161,12 +167,12 @@ export async function fetchReserveExtras(chainId: number): Promise<Record<string
   );
   const out: Record<string, ReserveExtras> = {};
   for (const r of data.reserves) {
-    const e: ReserveExtras = { underlyingApy: Number(r.summary.underlyingApy?.value ?? 0), supplyRewards: [], borrowRewards: [] };
+    const e: ReserveExtras = { underlyingApy: quantity(r.summary.underlyingApy?.value ?? 0), supplyRewards: [], borrowRewards: [] };
     for (const rw of r.summary.rewards) {
       if (rw.__typename === 'MerklSupplyReward' && 'extraApy' in rw)
-        e.supplyRewards.push({ apy: Number(rw.extraApy.value), token: rw.payoutToken.info.symbol, endDate: rw.endDate });
+        e.supplyRewards.push({ apy: quantity(rw.extraApy.value), token: rw.payoutToken.info.symbol, endDate: rw.endDate });
       if (rw.__typename === 'MerklBorrowReward' && 'discountApy' in rw)
-        e.borrowRewards.push({ apy: Number(rw.discountApy.value), token: rw.payoutToken.info.symbol, endDate: rw.endDate });
+        e.borrowRewards.push({ apy: quantity(rw.discountApy.value), token: rw.payoutToken.info.symbol, endDate: rw.endDate });
     }
     out[extrasKey(r.spoke.address, r.onChainId)] = e;
   }
@@ -200,10 +206,10 @@ export async function fetchHubHistory(chainId: number, hub: string, window: Time
   );
   return data.hubSummaryHistory.map((s) => ({
     date: s.date,
-    depositsUsd: Number(s.deposits.value),
-    borrowsUsd: Number(s.borrows.value),
-    availableLiquidityUsd: Number(s.availableLiquidity.value),
-    utilization: Number(s.utilizationRate.value)
+    depositsUsd: quantity(s.deposits.value),
+    borrowsUsd: quantity(s.borrows.value),
+    availableLiquidityUsd: quantity(s.availableLiquidity.value),
+    utilization: quantity(s.utilizationRate.value)
   }));
 }
 

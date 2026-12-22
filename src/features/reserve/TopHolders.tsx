@@ -1,3 +1,4 @@
+import { HistorySource } from 'components/HistorySource';
 import { Link, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import type { Address } from 'viem';
 import { useReserveHolders } from 'api/hooks';
@@ -16,7 +17,8 @@ export default function TopHolders({
   reserveId: bigint;
   symbol: string;
 }) {
-  const { data, isLoading } = useReserveHolders(chainId, spoke, reserveId);
+  const { data, isLoading, asOf, isError } = useReserveHolders(chainId, spoke, reserveId);
+  if (isError) return <HistorySource unavailable="Top depositors" />;
   if (!isLoading && (!data || data.length === 0)) return null;
   return (
     <Paper sx={{ p: 3, mb: 3 }}>
@@ -24,6 +26,7 @@ export default function TopHolders({
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Distribution of total supplied assets across the largest depositors.
       </Typography>
+      <HistorySource asOf={asOf} />
       <TableContainer>
         <Table size="small">
           <TableHead>

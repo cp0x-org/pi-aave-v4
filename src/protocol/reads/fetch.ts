@@ -41,7 +41,10 @@ export async function fetchUserPositions(
   blockNumber?: bigint
 ): Promise<UserSpokePositions> {
   const s1 = parseUserStage1(await mc(client, planUserStage1(ctx, markets), blockNumber), markets.length);
-  return parseUserStage2(ctx, markets, s1, await mc(client, planUserStage2(ctx, markets, s1), blockNumber));
+  const calls = planUserStage2(ctx, markets, s1);
+  const results = await mc(client, calls, blockNumber);
+  if (results.length !== calls.length) throw Error('Incomplete position multicall');
+  return parseUserStage2(ctx, markets, s1, results);
 }
 
 export type { Address };

@@ -128,10 +128,10 @@ describe('actionLimit: Max is the whole position only when the limit is', () => 
     expect(limitFor('withdraw', ur(usdc, 0n, 0n, usdc.hub.liquidity + 1_000_000n)).wholeOnMax).toBe(false);
   });
 
-  it('withdrawal of the whole supply: whole', () => {
+  it('withdrawal never requests a future balance', () => {
     const limit = limitFor('withdraw', ur(usdc, 0n, 0n, 2_000_000n));
     expect(limit.max).toBe(2_000_000n);
-    expect(limit.wholeOnMax).toBe(true);
+    expect(limit.wholeOnMax).toBe(false);
   });
 
   it('deposits and borrows: never whole', () => {
@@ -176,19 +176,19 @@ describe('sendsWholePosition: the field still covers the whole position', () => 
     expect(sendsWholePosition('borrow', true, { max: 5n, label: '', wholeOnMax: true }, 5n)).toBe(false);
   });
 
-  it('a whole repayment sends the current debt, so the approval buffers the debt of the moment, not of the click', () => {
+  it('the approval ceiling stays fixed to the Max click after interest accrues', () => {
     const grown = drawnShares + drawnShares / 2000n;
     const reserve = ur(usdc, 10n ** 9n, grown);
     const limit = repayLimit(10n ** 9n, grown);
     expect(sendsWholePosition('repay', true, limit, debt)).toBe(true);
-    const plan = buildTxPlan({ kind: 'repay', market: usdc, user: '0x1111111111111111111111111111111111111111' as Address, amount: limit.max, max: true, nativeTokenGateway: '0x2222222222222222222222222222222222222222' as Address, userReserve: reserve });
-    expect(decodeFunctionData({ abi: erc20Abi, data: plan.steps[0].request.data }).args).toEqual([usdc.spoke, repayApprovalAmount(limit.max)]);
+    const plan = buildTxPlan({ kind: 'repay', market: usdc, user: '0x1111111111111111111111111111111111111111' as Address, amount: debt, max: true, nativeTokenGateway: '0x2222222222222222222222222222222222222222' as Address, userReserve: reserve });
+    expect(decodeFunctionData({ abi: erc20Abi, data: plan.steps[0].request.data }).args).toEqual([usdc.spoke, repayApprovalAmount(debt)]);
   });
 
-  it('Max on the whole supply: whole while the supply grew by yield only, exactly the field after a new deposit', () => {
+  it('Max on the whole supply stays exact after yield or a new deposit', () => {
     const at = (supplied: bigint) =>
       actionLimit({ kind: 'withdraw', market: usdc, userReserve: ur(usdc, 0n, 0n, supplied), useNative: false, isWrappedNative: false, gasTokenReserve: 0n, nativeBalance: 0n });
-    expect(sendsWholePosition('withdraw', true, at(2_000_100n), 2_000_000n)).toBe(true);
+    expect(sendsWholePosition('withdraw', true, at(2_000_100n), 2_000_000n)).toBe(false);
     expect(sendsWholePosition('withdraw', true, at(4_000_000n), 2_000_000n)).toBe(false);
   });
 });

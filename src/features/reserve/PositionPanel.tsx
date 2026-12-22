@@ -1,4 +1,5 @@
 import { Box, Chip, Divider, Paper, Skeleton, Stack, Typography } from '@mui/material';
+import { requiredHealthFactor } from 'features/actions/limits';
 import HealthFactorPreview from 'features/actions/HealthFactorPreview';
 import { useSpokeUser } from 'hooks/useUserPositions';
 import { useViewAddress } from 'hooks/useWatchAddress';
@@ -52,7 +53,13 @@ export default function PositionPanel({ chainId, spoke, market, pending }: Props
   const { markets, positions } = entry;
   const sym = assetDisplay(chainId, market.reserve.underlying, market.symbol).symbol;
   const mine = positions.reserves.find((r) => r.reserveId === market.reserve.reserveId);
-  const debt = mine ? reserveTotalDebt(mine.position.drawnShares, market.hub.drawnIndex, mine.premiumDebtRay) : 0n;
+  const debt = mine
+    ? reserveTotalDebt(
+        mine.position.drawnShares,
+        markets.find((m) => m.reserve.reserveId === mine.reserveId)!.hub.drawnIndex,
+        mine.premiumDebtRay
+      )
+    : 0n;
   const before = computeAccount(accountInputs(markets, positions));
   const sim = pending && pending.amount !== 0n ? simulate(markets, positions, pending) : undefined;
 
@@ -112,7 +119,11 @@ export default function PositionPanel({ chainId, spoke, market, pending }: Props
       <Typography variant="h5" sx={{ mb: 0.5, color: 'text.secondary', overflowWrap: 'anywhere' }}>
         {spoke.name} market account
       </Typography>
-      <HealthFactorPreview before={before} after={sim?.after} />
+      <HealthFactorPreview
+        before={before}
+        after={sim?.after}
+        minimum={pending ? requiredHealthFactor(pending.type, mine?.usingAsCollateral) : undefined}
+      />
     </Paper>
   );
 }

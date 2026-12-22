@@ -1,7 +1,7 @@
 import { Box, CircularProgress, Link, Step, StepContent, StepLabel, Stepper, Typography } from '@mui/material';
 import { IconCircleCheck, IconCircleX } from '@tabler/icons-react';
 import { explorerTxUrl } from 'config/chains';
-import type { RunnerState } from './useTxRunner';
+import type { RunnerState, StepState } from './useTxRunner';
 
 const STATUS_TEXT: Record<string, string> = {
   pending: 'Waiting',
@@ -16,12 +16,24 @@ const STATUS_TEXT: Record<string, string> = {
   failed: 'Failed'
 };
 
+export function partialSupply(steps: StepState[]) {
+  const action = steps.findIndex((s) => s.kind === 'action' && s.status === 'done');
+  if (action < 0) return false;
+  const next = steps[action + 1];
+  return !!next && (next.kind === 'collateral' || next.status === 'skipped') && ['failed', 'cancelled', 'skipped'].includes(next.status);
+}
+
 /** Vertical list of a transaction plan's steps with live status. */
 export default function TxStepper({ state, chainId }: { state: RunnerState; chainId: number }) {
   if (state.steps.length === 0) return null;
   const active = state.steps.findIndex((s) => s.status !== 'done');
   return (
     <Box role="status" sx={{ mt: 1, overflowWrap: 'anywhere', minWidth: 0 }}>
+      {partialSupply(state.steps) && (
+        <Typography color="warning.main" variant="body2">
+          Deposit confirmed. Check “Use as collateral” to complete the collateral step. Do not deposit again.
+        </Typography>
+      )}
       {state.summary && (
         <Typography data-receipt-summary variant="body2">
           {state.summary}
