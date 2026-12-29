@@ -9,18 +9,11 @@ html {
   background: var(--bg);
 }
 
-.aave-shell > div > header > nav a {
-  padding: 4px 8px;
-  border-radius: var(--r-chip);
-}
-
-.aave-shell > div > header > nav a:hover {
-  background: var(--menu-hover);
-}
-
 @media (max-width: 899px) {
   .aave-shell > div > header {
     flex-wrap: wrap;
+    /* a row that holds only the site menu's burger stays at the right edge */
+    justify-content: flex-end;
     height: auto;
     min-height: 64px;
     padding-block: 8px;
