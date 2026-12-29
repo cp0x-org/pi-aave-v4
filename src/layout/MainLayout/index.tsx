@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { matchPath, Outlet, useHref, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AppShell } from '@cp0x/pi-ui';
+// The top menu of cp0x.com, the same in every cp0x interface: registers <cp0x-site-menu>.
+import '@cp0x/site-menu';
+import type {} from '@cp0x/site-menu/react';
 
 import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
@@ -9,7 +12,6 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
 import { donate, footerLinks, socials } from './Footer';
-import { menuItems } from './Header/MenuItems';
 import ConnectButtonCustom from 'components/ConnectButtonCustom';
 import { DASHBOARD_PATH } from 'config/theme';
 import RpcSettingsDialog from 'features/settings/RpcSettingsDialog';
@@ -58,11 +60,6 @@ export default function MainLayout() {
       : 1
     : TABS.findIndex((tab) => location.pathname.startsWith(`/${tab.path}`));
 
-  const nav = menuItems.map(({ title, href, opensInNewTab }) => ({
-    label: title,
-    href: href === '/' ? homeHref : href,
-    newTab: opensInNewTab
-  }));
 
   const handleShellClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!(event.target instanceof Element)) return;
@@ -115,7 +112,8 @@ export default function MainLayout() {
       <AppShell
         product="Aave V4"
         homeHref={homeHref}
-        nav={nav}
+        // The short header of the site menu: cp0x, Permissionless Interfaces and More.
+        menu={<cp0x-site-menu compact />}
         actions={
           <>
             <RpcSettingsDialog />
